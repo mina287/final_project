@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Suppliers — SupplyBridge</title>
+  <meta name="description" content="Browse verified Egyptian suppliers across all industries. Connect directly with manufacturers and wholesalers."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .supplier-filters { 
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.5rem; margin-bottom: 2rem;
+    }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .filter-group { display: flex; flex-direction: column; gap: .5rem; }
+    .filter-group label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+    .filter-select, .filter-input {
+      width: 100%; padding: .7rem 1rem;
+      background: var(--surface); border: 1px solid var(--edge2);
+      border-radius: var(--r); color: var(--white);
+      font-size: .85rem; outline: none; transition: border-color .2s;
+    }
+    .filter-select:focus, .filter-input:focus { border-color: var(--purple); }
+    .filter-checkbox { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
+    .filter-checkbox input { accent-color: var(--purple); }
+    .clear-filters { 
+      color: var(--purple3); font-size: .8rem; cursor: pointer;
+      transition: color .2s; text-decoration: underline;
+    }
+    .clear-filters:hover { color: var(--purple2); }
+    .sort-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .sort-select {
+      padding: .5rem 1rem; background: var(--surface);
+      border: 1px solid var(--edge2); border-radius: var(--r);
+      color: var(--muted); font-size: .8rem; outline: none;
+    }
+    .sort-select:focus { border-color: var(--purple); }
+    .results-count { color: var(--muted); font-size: .85rem; }
+    .supplier-grid { 
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+      gap: 1.5rem; 
+    }
+    .supplier-card {
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.8rem;
+      transition: all .25s;
+    }
+    .supplier-card:hover {
+      border-color: rgba(124,58,237,.35);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(124,58,237,.1);
+    }
+    .supplier-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .supplier-logo {
+      width: 56px; height: 56px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(124,58,237,.05));
+      border: 1px solid var(--edge2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-head); font-size: 1.4rem; font-weight: 800;
+      color: var(--purple2); flex-shrink: 0;
+    }
+    .supplier-info { flex: 1; }
+    .supplier-name { font-family: var(--ff-head); font-size: 1.05rem; font-weight: 700; color: var(--white); margin-bottom: .2rem; }
+    .supplier-cat { font-size: .8rem; color: var(--purple3); font-weight: 600; }
+    .supplier-loc { color: var(--dim); font-size: .78rem; display: flex; align-items: center; gap: .3rem; margin-top: .3rem; }
+    .supplier-desc { color: var(--muted); font-size: .85rem; line-height: 1.7; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .supplier-stats { display: flex; gap: 1.5rem; margin-bottom: 1rem; }
+    .supplier-stat .val { font-family: var(--ff-head); font-size: 1.1rem; font-weight: 700; color: var(--white); }
+    .supplier-stat .lbl { font-size: .7rem; color: var(--muted); }
+    .supplier-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .supplier-tag {
+      font-size: .72rem; padding: .25rem .65rem;
+      background: var(--surface); border: 1px solid var(--edge);
+      border-radius: 999px; color: var(--dim);
+    }
+    .supplier-footer { 
+      display: flex; align-items: center; justify-content: space-between; 
+      padding-top: 1rem; border-top: 1px solid var(--edge);
+    }
+    .supplier-verified { 
+      display: flex; align-items: center; gap: .4rem; 
+      font-size: .75rem; color: var(--green); font-weight: 600;
+    }
+    .supplier-verified i { font-size: .7rem; }
+    .supplier-rating { 
+      display: flex; align-items: center; gap: .3rem; 
+      font-size: .75rem; color: var(--amber); font-weight: 600;
+    }
+    .view-profile-btn {
+      background: var(--purple); color: #fff; border: none;
+      border-radius: 999px; padding: .5rem 1.1rem;
+      font-size: .8rem; font-weight: 600;
+      transition: all .2s; cursor: pointer;
+      text-decoration: none;
+    }
+    .view-profile-btn:hover { 
+      background: var(--purple2); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(124,58,237,.4);
+    }
+    @media (max-width: 900px) {
+      .supplier-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .supplier-grid { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .sort-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div><div id="cur2"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html" class="active">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn pill">
+        <i class="fas fa-shopping-cart"></i> Cart
+        <span class="cart-badge" style="display:none">0</span>
+      </a>
+      <a href="login.html" class="pill pill-g">Sign In</a>
+      <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+    </div>
+    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a><a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a><a href="categories.html">Categories</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span>Suppliers</span></div>
+      <div class="page-tag"><span></span> Verified Partners</div>
+      <h1>Browse <em>Suppliers</em></h1>
+      <p>Explore verified Egyptian suppliers across all industries. Filter by category, location, and more.</p>
+    </div>
+  </div>
+
+  <!-- Suppliers Section -->
+  <section class="section">
+    <!-- Filters -->
+    <div class="supplier-filters" data-reveal>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label>Industry</label>
+          <select class="filter-select" id="filter-category">
+            <option value="">All Industries</option>
+            <option value="food">Food & Beverage</option>
+            <option value="electronics">Electronics & Tech</option>
+            <option value="construction">Construction</option>
+            <option value="textiles">Textiles & Fashion</option>
+            <option value="industrial">Industrial</option>
+            <option value="chemicals">Chemicals & Raw</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Location</label>
+          <select class="filter-select" id="filter-location">
+            <option value="">All Locations</option>
+            <option value="Cairo">Cairo</option>
+            <option value="Alexandria">Alexandria</option>
+            <option value="Giza">Giza</option>
+            <option value="Suez">Suez</option>
+            <option value="Beheira">Beheira</option>
+            <option value="10th of Ramadan">10th of Ramadan</option>
+            <option value="Mahalla">Mahalla</option>
+          </select>
+        </div>
+        <div class="filter-group" style="justify-content:flex-end">
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-verified"/> Verified Only
+          </label>
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-featured"/> Featured Only
+          </label>
+        </div>
+        <div class="filter-group" style="justify-content:flex-end">
+          <span class="clear-filters" onclick="clearFilters()">Clear Filters</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sort Bar -->
+    <div class="sort-bar" data-reveal>
+      <span class="results-count" id="results-count">Loading suppliers…</span>
+      <select class="sort-select" id="sort-select">
+        <option value="name">Name A–Z</option>
+        <option value="rating">Highest Rated</option>
+        <option value="products">Most Products</option>
+      </select>
+    </div>
+
+    <!-- Supplier Grid -->
+    <div class="supplier-grid" id="supplier-grid">
+      <div class="loader"><div class="spin"></div></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display:none;">
+      <div class="empty-icon">🔍</div>
+      <h3>No suppliers found</h3>
+      <p>Try adjusting your filters or search query.</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-sm" style="background:var(--deep);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)">
+    <div class="cta-section">
+      <p class="sec-label">Are You a Supplier?</p>
+      <h2>List Your Business <em>Today</em></h2>
+      <p>Join verified suppliers already growing their B2B sales on SupplyBridge. Free to start.</p>
+      <div class="cta-btns">
+        <a href="contact.html#supplier" class="btn btn-primary"><i class="fas fa-plus"></i> Register as Supplier</a>
+        <a href="contact.html" class="btn btn-outline"><i class="fas fa-comment"></i> Talk to Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace. Connecting verified suppliers with businesses across all sectors.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="suppliers.html">Suppliers</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="categories.html">Categories</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Industries</h4>
+        <ul>
+          <li><a href="categories.html?cat=food">Food</a></li>
+          <li><a href="categories.html?cat=electronics">Electronics</a></li>
+          <li><a href="categories.html?cat=construction">Construction</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="divider"/>
+    <div class="ft-bottom">
+      <p>© 2026 SupplyBridge.</p>
+    </div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    let allSuppliers = [];
+    let filteredSuppliers = [];
+
+    async function loadSuppliers() {
+      try {
+        allSuppliers = await sbFetch('suppliers');
+        filteredSuppliers = [...allSuppliers];
+        renderSuppliers();
+      } catch(e) {
+        document.getElementById('supplier-grid').innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem;grid-column:1/-1">Unable to load suppliers.</p>';
+      }
+    }
+
+    function renderSuppliers() {
+      const grid = document.getElementById('supplier-grid');
+      const emptyState = document.getElementById('empty-state');
+      const resultsCount = document.getElementById('results-count');
+
+      if (filteredSuppliers.length === 0) {
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        resultsCount.textContent = '0 suppliers found';
+        return;
+      }
+
+      grid.style.display = 'grid';
+      emptyState.style.display = 'none';
+      resultsCount.textContent = `${filteredSuppliers.length} supplier${filteredSuppliers.length !== 1 ? 's' : ''} found`;
+
+      grid.innerHTML = filteredSuppliers.map(s => {
+        const initial = (s.logo_letter || s.name[0]).toUpperCase();
+        return `
+        <div class="supplier-card" data-reveal>
+          <div class="supplier-header">
+            <div class="supplier-logo">${initial}</div>
+            <div class="supplier-info">
+              <div class="supplier-name">${s.name}</div>
+              <div class="supplier-cat">${capitalize(s.category)}</div>
+              <div class="supplier-loc"><i class="fas fa-map-marker-alt"></i> ${s.location || 'Egypt'}</div>
+            </div>
+          </div>
+          <p class="supplier-desc">${(s.description || '').substring(0,120)}${(s.description||'').length>120?'…':''}</p>
+          <div class="supplier-stats">
+            <div class="supplier-stat">
+              <div class="val">${s.products_count || 0}</div>
+              <div class="lbl">Products</div>
+            </div>
+            <div class="supplier-stat">
+              <div class="val">${s.min_order || 'N/A'}</div>
+              <div class="lbl">Min Order</div>
+            </div>
+          </div>
+          <div class="supplier-tags">${(s.tags || []).slice(0,3).map(t => `<span class="supplier-tag">${t}</span>`).join('')}</div>
+          <div class="supplier-footer">
+            <div style="display:flex;gap:1rem;align-items:center">
+              ${s.verified ? '<div class="supplier-verified"><i class="fas fa-check-circle"></i> Verified</div>' : ''}
+              ${s.rating ? `<div class="supplier-rating"><i class="fas fa-star"></i> ${s.rating}</div>` : ''}
+            </div>
+            <a href="suppliers.html?id=${s.id}" class="view-profile-btn">View Profile →</a>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function filterSuppliers() {
+      const category = document.getElementById('filter-category').value;
+      const location = document.getElementById('filter-location').value;
+      const verified = document.getElementById('filter-verified').checked;
+      const featured = document.getElementById('filter-featured').checked;
+
+      filteredSuppliers = allSuppliers.filter(s => {
+        if (category && s.category !== category) return false;
+        if (location && s.location !== location) return false;
+        if (verified && !s.verified) return false;
+        if (featured && !s.featured) return false;
+        return true;
+      });
+
+      sortSuppliers();
+      renderSuppliers();
+    }
+
+    function sortSuppliers() {
+      const sort = document.getElementById('sort-select').value;
+      filteredSuppliers.sort((a, b) => {
+        if (sort === 'name') return a.name.localeCompare(b.name);
+        if (sort === 'rating') return (b.rating || 0) - (a.rating || 0);
+        if (sort === 'products') return (b.products_count || 0) - (a.products_count || 0);
+        return 0;
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-location').value = '';
+      document.getElementById('filter-verified').checked = false;
+      document.getElementById('filter-featured').checked = false;
+      filteredSuppliers = [...allSuppliers];
+      sortSuppliers();
+      renderSuppliers();
+    }
+
+    function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSuppliers();
+      document.getElementById('filter-category').addEventListener('change', filterSuppliers);
+      document.getElementById('filter-location').addEventListener('change', filterSuppliers);
+      document.getElementById('filter-verified').addEventListener('change', filterSuppliers);
+      document.getElementById('filter-featured').addEventListener('change', filterSuppliers);
+      document.getElementById('sort-select').addEventListener('change', () => { sortSuppliers(); renderSuppliers(); });
+    });
+  </script>
+</body>
+</html>

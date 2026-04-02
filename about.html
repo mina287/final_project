@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>About — SupplyBridge</title>
+  <meta name="description" content="Learn about SupplyBridge — Egypt's B2B multi-industry supply marketplace."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .about-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; max-width: 1100px; margin: 0 auto; padding: 0 5%; }
+    .about-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 2rem;
+      backdrop-filter: blur(12px); transition: all .35s ease;
+    }
+    .about-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .about-icon {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124,58,237,.25), rgba(124,58,237,.1));
+      border: 2px solid var(--border-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.2rem;
+    }
+    .about-card h3 { font-family: var(--ff-head); font-size: 1.2rem; font-weight: 700; margin-bottom: .8rem; color: var(--text-primary); }
+    .about-card p { color: var(--text-muted); font-size: .9rem; line-height: 1.8; }
+    
+    .timeline { max-width: 900px; margin: 0 auto; padding: 0 5%; }
+    .timeline-item {
+      display: flex; gap: 1.5rem; padding: 1.5rem 0;
+      border-left: 2px solid var(--edge);
+      padding-left: 2rem; position: relative;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -6px; top: 1.8rem;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--purple); border: 2px solid var(--bg-primary);
+    }
+    .timeline-year {
+      font-family: var(--ff-head); font-size: .85rem; font-weight: 700;
+      color: var(--purple3); min-width: 80px;
+    }
+    .timeline-content h4 { font-size: 1rem; font-weight: 600; margin-bottom: .4rem; color: var(--text-primary); }
+    .timeline-content p { color: var(--text-muted); font-size: .88rem; line-height: 1.7; }
+    
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; padding: 0 5%; }
+    .team-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 1.8rem; text-align: center;
+      backdrop-filter: blur(12px); transition: all .35s ease;
+    }
+    .team-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .team-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(124,58,237,.3), rgba(124,58,237,.15));
+      border: 2px solid var(--border-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-head); font-size: 1.8rem; font-weight: 800;
+      color: var(--purple3); margin: 0 auto 1rem;
+    }
+    .team-name { font-weight: 700; font-size: 1rem; color: var(--text-primary); margin-bottom: .3rem; }
+    .team-role { color: var(--purple3); font-size: .8rem; font-weight: 600; margin-bottom: .3rem; }
+    .team-org { color: var(--text-muted); font-size: .78rem; }
+    
+    .partners-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; max-width: 1100px; margin: 0 auto; padding: 0 5%; }
+    .partner-card {
+      background: var(--card-bg); border: 1px solid var(--edge);
+      border-radius: var(--radius-md); padding: 1.2rem;
+      text-align: center; font-size: .85rem; color: var(--text-muted);
+      transition: all .25s ease;
+    }
+    .partner-card:hover { border-color: var(--purple); color: var(--purple3); }
+    
+    @media (max-width: 900px) {
+      .about-grid, .team-grid, .partners-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .about-grid, .team-grid, .partners-grid { grid-template-columns: 1fr; }
+      .timeline-item { flex-direction: column; gap: .5rem; padding-left: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div><div id="cur2"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html" class="active">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+<div class="nav-right">
+  <a href="cart.html" class="cart-btn pill">
+    <i class="fas fa-shopping-cart"></i> Cart
+    <span class="cart-badge" style="display:none">0</span>
+  </a>
+  <a href="login.html" class="pill pill-g">Sign In</a>
+  <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+</div>    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a><a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a><a href="categories.html">Categories</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span>About</span></div>
+      <div class="page-tag"><span></span> Our Story</div>
+      <h1>About <em>SupplyBridge</em></h1>
+      <p>We're building Egypt's most trusted B2B supply network — one verified partnership at a time.</p>
+    </div>
+  </div>
+
+  <!-- Mission Section -->
+  <section class="section">
+    <div class="sec-head" data-reveal>
+      <div>
+        <p class="sec-label">Who We Are</p>
+        <h2 class="sec-title">Egypt's Supply Layer Is <em>Broken</em>. We're Fixing It.</h2>
+      </div>
+    </div>
+    <div style="max-width:800px;margin:0 auto;padding:0 5%">
+      <p style="color:var(--text-muted);font-size:1.05rem;line-height:1.9;margin-bottom:1.5rem">
+        Egyptian businesses long relied on middlemen and informal methods, causing unclear prices, inconsistent quality, and difficulty finding suppliers.
+      </p>
+      <p style="color:var(--text-muted);font-size:1.05rem;line-height:1.9;margin-bottom:2rem">
+        SupplyBridge was created to connect verified suppliers directly with businesses through a digital marketplace, reducing friction and costs.
+      </p>
+      <div class="hbtns">
+        <a href="suppliers.html" class="btn btn-primary"><i class="fas fa-store"></i> Browse Suppliers</a>
+        <a href="contact.html" class="btn btn-outline"><i class="fas fa-envelope"></i> Get in Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values Grid -->
+  <section class="section" style="background:var(--deep);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)">
+    <div class="sec-head-center" data-reveal style="margin-bottom:2.5rem">
+      <p class="sec-label">Why We Exist</p>
+      <h2 class="sec-title">Mission. Vision. <em>Values.</em></h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-card" data-reveal>
+        <div class="about-icon">🎯</div>
+        <h3>Our Mission</h3>
+        <p>To digitise Egypt's B2B supply chain by creating the most trusted marketplace where businesses source products directly from verified suppliers — faster, cheaper, and smarter.</p>
+      </div>
+      <div class="about-card" data-reveal data-delay=".1s">
+        <div class="about-icon">🔭</div>
+        <h3>Our Vision</h3>
+        <p>To become the default supply infrastructure for every Egyptian business — powering transactions from the Egypt to the All World.</p>
+      </div>
+      <div class="about-card" data-reveal data-delay=".2s">
+        <div class="about-icon">🛡️</div>
+        <h3>Trust & Verification</h3>
+        <p>Every supplier on SupplyBridge undergoes a verification process before listing. We check trade registration, product quality, and operational capacity.</p>
+      </div>
+      <div class="about-card" data-reveal data-delay=".3s">
+        <div class="about-icon">⚡</div>
+        <h3>Speed & Simplicity</h3>
+        <p>We believe sourcing should take minutes, not weeks. Our platform is designed for speed — find a supplier, build your order, and submit your enquiry quickly.</p>
+      </div>
+      <div class="about-card" data-reveal data-delay=".4s">
+        <div class="about-icon">🤝</div>
+        <h3>Fair for Everyone</h3>
+        <p>We charge no listing fees for suppliers and no commission on deals. We believe open access to trading relationships is a right, not a privilege.</p>
+      </div>
+      <div class="about-card" data-reveal data-delay=".5s">
+        <div class="about-icon">🌍</div>
+        <h3>Egypt-First</h3>
+        <p>We're proudly built in Egypt, for Egypt. Our supply network prioritises domestic industry, supporting Egyptian manufacturers and driving local economic growth.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Partners -->
+  <section class="section">
+    <div class="sec-head-center" data-reveal style="margin-bottom:2.5rem">
+      <p class="sec-label">Trusted By</p>
+      <h2 class="sec-title">Industry <em>Partners</em></h2>
+    </div>
+    <div class="partners-grid">
+      <div class="partner-card" data-reveal>🏨 Hospitality</div>
+      <div class="partner-card" data-reveal data-delay=".05s">🏗️ Construction</div>
+      <div class="partner-card" data-reveal data-delay=".1s">🧵 Garment Factories</div>
+      <div class="partner-card" data-reveal data-delay=".15s">🛒 FMCG Distributors</div>
+      <div class="partner-card" data-reveal data-delay=".2s">🏪 Wholesale Markets</div>
+      <div class="partner-card" data-reveal data-delay=".25s">💻 IT Resellers</div>
+      <div class="partner-card" data-reveal data-delay=".3s">🏭 Manufacturers</div>
+      <div class="partner-card" data-reveal data-delay=".35s">🌾 Agricultural</div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="ctabg">
+    <div class="cta-section">
+      <p class="sec-label">Join the Network</p>
+      <h2>Ready to Be Part of Something <em>Bigger?</em></h2>
+      <p>Join businesses already sourcing smarter on SupplyBridge. It's free to start.</p>
+      <div class="cta-btns">
+        <a href="suppliers.html" class="btn btn-primary"><i class="fas fa-search"></i> Start Sourcing</a>
+        <a href="contact.html" class="btn btn-outline"><i class="fas fa-comment"></i> Talk to Us</a>
+      </div>
+    </div>
+  </section>
+    <br> 
+
+  <!-- Team -->
+  <section class="section" style="background:var(--deep);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)">
+    <div class="sec-head-center" data-reveal style="margin-bottom:2.5rem">
+      <h2 class="sec-title">Built by <em>Mina Aness</em></h2>
+      <br>
+      <p class="sec-label">From We Suez School</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace. Connecting verified suppliers with businesses across all sectors.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="suppliers.html">Browse Suppliers</a></li>
+          <li><a href="products.html">All Products</a></li>
+          <li><a href="categories.html">Categories</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Industries</h4>
+        <ul>
+          <li><a href="categories.html?cat=food">Food & Beverage</a></li>
+          <li><a href="categories.html?cat=electronics">Electronics</a></li>
+          <li><a href="categories.html?cat=construction">Construction</a></li>
+          <li><a href="categories.html?cat=textiles">Textiles</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom"><p>© 2026 SupplyBridge.</p></div>
+    </div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+</body>
+</html>

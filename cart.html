@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Cart — SupplyBridge</title>
+  <meta name="description" content="Review your bulk order cart and submit an enquiry to SupplyBridge."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start; }
+
+    .cart-items { display: flex; flex-direction: column; gap: 1rem; }
+    .cart-item {
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.2rem 1.5rem;
+      display: flex; align-items: center; gap: 1.2rem;
+      transition: border-color .2s;
+    }
+    .cart-item:hover { border-color: rgba(124,58,237,.2); }
+    .ci-emoji { font-size: 2.5rem; width: 60px; text-align: center; flex-shrink: 0; }
+    .ci-info { flex: 1; min-width: 0; }
+    .ci-name { font-family: var(--ff-head); font-size: .95rem; font-weight: 700; }
+    .ci-unit { color: var(--muted); font-size: .78rem; margin-top: .15rem; }
+    .ci-price { color: var(--purple2); font-family: var(--ff-head); font-size: 1rem; font-weight: 700; margin-top: .3rem; }
+    .ci-right { display: flex; align-items: center; gap: .8rem; flex-shrink: 0; }
+    .qty-control { display: flex; align-items: center; gap: .4rem; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--edge2); background: none; color: var(--white); font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all .2s; }
+    .qty-btn:hover { border-color: var(--purple); color: var(--purple3); }
+    .qty-val { min-width: 40px; text-align: center; font-family: var(--ff-head); font-weight: 700; }
+    .ci-subtotal { font-family: var(--ff-head); font-size: 1rem; font-weight: 700; min-width: 100px; text-align: right; }
+    .ci-remove { background: none; border: none; color: var(--dim); font-size: .9rem; transition: color .2s; padding: .3rem; }
+    .ci-remove:hover { color: var(--red); }
+
+    /* Summary card */
+    .cart-summary {
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.8rem; position: sticky; top: 90px;
+    }
+    .cart-summary h3 { font-family: var(--ff-head); font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--edge); }
+    .summary-row:last-of-type { border-bottom: none; }
+    .summary-row .key { color: var(--muted); font-size: .85rem; }
+    .summary-row .val { font-weight: 600; }
+    .summary-total { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0 0; }
+    .summary-total .key { font-family: var(--ff-head); font-size: 1rem; font-weight: 700; }
+    .summary-total .val { font-family: var(--ff-head); font-size: 1.4rem; font-weight: 800; color: var(--purple2); }
+    .note-box { background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.2); border-radius: var(--r); padding: .9rem 1rem; font-size: .8rem; color: var(--muted); line-height: 1.7; margin: 1.2rem 0; }
+    .note-box i { color: var(--purple3); margin-right: .4rem; }
+
+    /* Checkout form inside summary */
+    .checkout-form { display: none; }
+    .checkout-form.open { display: block; }
+
+    /* Empty cart */
+    .cart-empty { text-align: center; padding: 5rem 2rem; }
+    .cart-empty .empty-icon { font-size: 5rem; opacity: .3; margin-bottom: 1.5rem; }
+    .cart-empty h2 { font-family: var(--ff-head); font-size: 1.6rem; font-weight: 800; margin-bottom: .8rem; }
+    .cart-empty p { color: var(--muted); margin-bottom: 2rem; }
+
+    /* Order success */
+    .order-success { display: none; text-align: center; padding: 4rem 2rem; }
+    .order-success.show { display: block; }
+    .order-success .big-check { font-size: 5rem; margin-bottom: 1rem; }
+    .order-success h2 { font-family: var(--ff-head); font-size: 1.8rem; font-weight: 800; margin-bottom: .8rem; }
+    .order-success p { color: var(--muted); line-height: 1.8; max-width: 480px; margin: 0 auto 2rem; }
+    .order-ref { background: var(--card); border: 1px solid var(--purple); border-radius: var(--r); padding: 1rem 1.5rem; display: inline-block; margin-bottom: 2rem; }
+    .order-ref span { color: var(--purple3); font-family: var(--ff-head); font-size: 1.1rem; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .cart-layout { grid-template-columns: 1fr; }
+      .cart-summary { position: static; }
+      .ci-right { flex-wrap: wrap; justify-content: flex-end; }
+    }
+    @media (max-width: 500px) {
+      .cart-item { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div>
+  <div id="cur2"></div>
+
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+<div class="nav-right">
+  <a href="cart.html" class="cart-btn pill">
+    <i class="fas fa-shopping-cart"></i> Cart
+    <span class="cart-badge" style="display:none">0</span>
+  </a>
+  <a href="login.html" class="pill pill-g">Sign In</a>
+  <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+</div>    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a>
+    <a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a>
+    <a href="categories.html">Categories</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span>Cart</span></div>
+      <div class="page-tag"><span></span> Your Order Request</div>
+      <h1>Your <em>Cart</em></h1>
+      <p>Review your selected products and submit a bulk order enquiry. No payment is required at this stage.</p>
+    </div>
+  </div>
+
+  <div class="section">
+
+    <!-- Order Success State -->
+    <div class="order-success" id="order-success">
+      <div class="big-check">🎉</div>
+      <h2>Order Request Submitted!</h2>
+      <p>Your bulk order request has been received. Our team will match you with the relevant suppliers and contact you within 24 hours to finalise the deal.</p>
+      <div class="order-ref">Reference: <span id="order-ref-num">#ORD-00001</span></div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="products.html" class="btn btn-primary"><i class="fas fa-box-open"></i> Browse More Products</a>
+        <a href="index.html" class="btn btn-outline"><i class="fas fa-home"></i> Back to Home</a>
+      </div>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div class="cart-empty" id="cart-empty" style="display:none">
+      <div class="empty-icon">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p>Add products from our catalogue to build your bulk order request.</p>
+      <a href="products.html" class="btn btn-primary"><i class="fas fa-box-open"></i> Browse Products</a>
+    </div>
+
+    <!-- Cart Content -->
+    <div class="cart-layout" id="cart-content">
+      <!-- Items -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem">
+          <h2 style="font-family:var(--ff-head);font-size:1.3rem;font-weight:800">Order Items <span id="item-count" style="color:var(--muted);font-size:1rem;font-weight:400"></span></h2>
+          <button class="btn btn-outline btn-sm" onclick="clearAllCart()"><i class="fas fa-trash"></i> Clear All</button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div style="margin-top:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+          <a href="products.html" style="display:flex;align-items:center;gap:.4rem;color:var(--muted);font-size:.85rem;transition:color .2s" onmouseover="this.style.color='var(--white)'" onmouseout="this.style.color='var(--muted)'">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+          </a>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div id="summary-items-list"></div>
+        <div class="summary-row" style="border-top:1px solid var(--edge);margin-top:.5rem">
+          <span class="key">Subtotal</span>
+          <span class="val" id="summary-subtotal">0 EGP</span>
+        </div>
+        <div class="summary-row">
+          <span class="key">Estimated Items</span>
+          <span class="val" id="summary-items">0</span>
+        </div>
+        <div class="summary-total">
+          <span class="key">Total</span>
+          <span class="val" id="summary-total">0 EGP</span>
+        </div>
+
+        <div class="note-box">
+          <i class="fas fa-info-circle"></i>
+          No payment is collected here. This is a bulk order <strong>request</strong>. Our team will connect you with the suppliers to finalise pricing and delivery.
+        </div>
+
+        <!-- Main CTA -->
+        <div id="enquiry-cta">
+          <button class="btn btn-primary" style="width:100%;justify-content:center;font-size:.9rem" onclick="openCheckoutForm()">
+            <i class="fas fa-paper-plane"></i> Submit Order Request
+          </button>
+          <a href="products.html" class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:.7rem">
+            <i class="fas fa-plus"></i> Add More Products
+          </a>
+        </div>
+
+        <!-- Checkout form -->
+        <form class="checkout-form" id="checkout-form" onsubmit="submitOrder(event)">
+          <hr class="divider" style="margin: 1rem 0"/>
+          <h4 style="font-family:var(--ff-head);font-size:.9rem;font-weight:700;margin-bottom:1rem">Your Details</h4>
+          <div style="display:flex;flex-direction:column;gap:.9rem">
+            <div class="form-group">
+              <label class="form-label">Full Name *</label>
+              <input class="form-input" type="text" id="o-name" placeholder="Ahmed Mohamed" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company *</label>
+              <input class="form-input" type="text" id="o-company" placeholder="Your Company Ltd." required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input class="form-input" type="email" id="o-email" placeholder="you@company.com" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" type="tel" id="o-phone" placeholder="+20 10…"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Additional Notes</label>
+              <textarea class="form-textarea" id="o-notes" placeholder="Delivery location, special requirements…" style="min-height:80px"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="submit-btn" style="width:100%;justify-content:center">
+              <i class="fas fa-check"></i> Confirm Order Request
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="closeCheckoutForm()">
+              ← Back to Cart
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Related products -->
+  <section class="section" style="background:var(--deep);border-top:1px solid var(--edge)">
+    <div class="sec-head">
+      <div>
+        <p class="sec-label">You Might Also Need</p>
+        <h2 class="sec-title">Related <em>Products</em></h2>
+      </div>
+      <a href="products.html" class="view-all">All Products →</a>
+    </div>
+    <div class="grid-4" id="related-products">
+      <div class="loader"><div class="spin"></div></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace.</p>
+      </div>
+      <div class="ft-col"><h4>Platform</h4><ul><li><a href="suppliers.html">Suppliers</a></li><li><a href="products.html">Products</a></li><li><a href="categories.html">Categories</a></li></ul></div>
+      <div class="ft-col"><h4>Company</h4><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div class="ft-col"><h4>Support</h4><ul><li><a href="contact.html">Help Centre</a></li><li><a href="#">Privacy Policy</a></li></ul></div>
+    </div>
+    <hr class="divider"/>
+    <div class="ft-bottom"><p>© 2026 SupplyBridge.</p></div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    function renderCart() {
+      const cart = getCart();
+      const content = document.getElementById('cart-content');
+      const empty   = document.getElementById('cart-empty');
+      const success = document.getElementById('order-success');
+
+      if (!cart.length) {
+        content.style.display = 'none';
+        empty.style.display   = 'block';
+        success.style.display = 'none';
+        return;
+      }
+      content.style.display = '';
+      empty.style.display   = 'none';
+
+      // Item count
+      const totalQty = cart.reduce((s,i) => s + i.qty, 0);
+      document.getElementById('item-count').textContent = `(${cart.length} item${cart.length!==1?'s':''})`;
+
+      // Items list
+      document.getElementById('cart-items').innerHTML = cart.map(item => {
+        const subtotal = (item.price * item.qty).toLocaleString();
+        return `
+          <div class="cart-item" id="ci-${item.id}">
+            <div class="ci-emoji">${item.name && item.name.toLowerCase().includes('hdpe plastic pipes') ? `<div style="display:flex;align-items:center;justify-content:center;width:60px;height:60px;"><svg width=\"140\" height=\"70\" viewBox=\"0 0 180 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"20\" y=\"25\" width=\"140\" height=\"30\" rx=\"4\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"30\" width=\"140\" height=\"20\" rx=\"3\" fill=\"#0f172a\" stroke=\"#60a5fa\" stroke-width=\"1\"/><rect x=\"24\" y=\"28\" width=\"132\" height=\"5\" rx=\"2\" fill=\"white\" fill-opacity=\"0.07\"/><ellipse cx=\"20\" cy=\"40\" rx=\"7\" ry=\"15\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><ellipse cx=\"20\" cy=\"40\" rx=\"4\" ry=\"10\" fill=\"#060e1f\"/><ellipse cx=\"160\" cy=\"40\" rx=\"7\" ry=\"15\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><ellipse cx=\"160\" cy=\"40\" rx=\"4\" ry=\"10\" fill=\"#060e1f\"/></svg></div>` : (item.emoji || '📦')}</div>
+            <div class="ci-info">
+              <div class="ci-name">${item.name}</div>
+              <div class="ci-unit">per ${item.unit}</div>
+              <div class="ci-price">${Number(item.price).toLocaleString()} EGP</div>
+            </div>
+            <div class="ci-right">
+              <div class="qty-control">
+                <button class="qty-btn" onclick="changeItemQty('${item.id}', -${item.moq||1})">−</button>
+                <div class="qty-val">${item.qty}</div>
+                <button class="qty-btn" onclick="changeItemQty('${item.id}', ${item.moq||1})">+</button>
+              </div>
+              <div class="ci-subtotal">${subtotal} EGP</div>
+              <button class="ci-remove" onclick="removeItem('${item.id}')" title="Remove"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Summary
+      const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+      document.getElementById('summary-items-list').innerHTML = cart.map(i =>
+        `<div class="summary-row"><span class="key" style="font-size:.8rem">${i.name.substring(0,24)}…</span><span class="val" style="font-size:.85rem">${(i.price*i.qty).toLocaleString()} EGP</span></div>`
+      ).join('');
+      document.getElementById('summary-subtotal').textContent = total.toLocaleString() + ' EGP';
+      document.getElementById('summary-items').textContent = totalQty + ' units';
+      document.getElementById('summary-total').textContent  = total.toLocaleString() + ' EGP';
+    }
+
+    function changeItemQty(id, delta) {
+      const cart = getCart();
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(item.moq || 1, item.qty + delta);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(id) {
+      removeFromCart(id);
+      renderCart();
+    }
+
+    function clearAllCart() {
+      if (!confirm('Clear all items from your cart?')) return;
+      saveCart([]);
+      renderCart();
+    }
+
+    function openCheckoutForm() {
+      document.getElementById('enquiry-cta').style.display = 'none';
+      document.getElementById('checkout-form').classList.add('open');
+      document.getElementById('checkout-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function closeCheckoutForm() {
+      document.getElementById('enquiry-cta').style.display = '';
+      document.getElementById('checkout-form').classList.remove('open');
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const cart = getCart();
+      const btn  = document.getElementById('submit-btn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…';
+
+      const cartSummary = cart.map(i => `${i.name} × ${i.qty} ${i.unit} = ${(i.price*i.qty).toLocaleString()} EGP`).join('\n');
+      const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+
+      const payload = {
+        name:       document.getElementById('o-name').value,
+        company:    document.getElementById('o-company').value,
+        email:      document.getElementById('o-email').value,
+        phone:      document.getElementById('o-phone').value,
+        type:       'buyer',
+        message:    `Order Request:\n\n${cartSummary}\n\nTotal: ${total.toLocaleString()} EGP\n\nNotes: ${document.getElementById('o-notes').value}`,
+        cart_items: JSON.stringify(cart)
+      };
+
+      try {
+        await sbPost('inquiries', payload);
+      } catch(e) { /* silent on local */ }
+      // Always show success (works offline too)
+      const ref = '#ORD-' + String(Math.floor(Math.random() * 90000) + 10000);
+      document.getElementById('order-ref-num').textContent = ref;
+      document.getElementById('cart-content').style.display = 'none';
+      document.getElementById('order-success').classList.add('show');
+      saveCart([]);
+    }
+
+    // ---- Related products ----
+    async function loadRelated() {
+      try {
+        const list = await sbFetch('products');
+        const cart = getCart();
+        const cartIds = new Set(cart.map(i => i.id));
+        const items = list.filter(p => !cartIds.has(p.id)).slice(0, 8);
+        const cont  = document.getElementById('related-products');
+        if (!items.length) { cont.innerHTML = ''; return; }
+        cont.innerHTML = items.map(p => `
+          <div class="product-card">
+            <div class="product-img">${p.name && p.name.toLowerCase().includes('hdpe plastic pipes') ? `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;"><svg width=\"140\" height=\"70\" viewBox=\"0 0 180 80\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"20\" y=\"25\" width=\"140\" height=\"30\" rx=\"4\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><rect x=\"20\" y=\"30\" width=\"140\" height=\"20\" rx=\"3\" fill=\"#0f172a\" stroke=\"#60a5fa\" stroke-width=\"1\"/><rect x=\"24\" y=\"28\" width=\"132\" height=\"5\" rx=\"2\" fill=\"white\" fill-opacity=\"0.07\"/><ellipse cx=\"20\" cy=\"40\" rx=\"7\" ry=\"15\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><ellipse cx=\"20\" cy=\"40\" rx=\"4\" ry=\"10\" fill=\"#060e1f\"/><ellipse cx=\"160\" cy=\"40\" rx=\"7\" ry=\"15\" fill=\"#1e3a5f\" stroke=\"#3b82f6\" stroke-width=\"1.5\"/><ellipse cx=\"160\" cy=\"40\" rx=\"4\" ry=\"10\" fill=\"#060e1f\"/></svg></div>` : (p.emoji||'📦')}</div>
+            <div class="product-body">
+              <div class="product-name">${p.name}</div>
+              <div class="product-supplier">${p.supplier_name||''}</div>
+              <div class="product-price">${Number(p.price).toLocaleString()} EGP <span>/ ${p.unit}</span></div>
+              <div class="product-moq">Min: ${p.moq} ${p.unit}</div>
+            </div>
+            <div class="product-footer">
+              ${p.in_stock?'<span class="badge badge-green"><span class="badge-dot"></span>In Stock</span>':'<span class="badge badge-red">Out of Stock</span>'}
+              <button class="add-cart-btn" onclick="addToCart({id:'${p.id}',name:${JSON.stringify(p.name)},price:${p.price},unit:'${p.unit}',moq:${p.moq},emoji:'${p.emoji}'}); renderCart();">
+                <i class="fas fa-plus"></i> Add
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) { /* silent */ }
+    }
+
+    renderCart();
+    loadRelated();
+  </script>
+</body>
+</html>

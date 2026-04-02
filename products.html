@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Products — SupplyBridge</title>
+  <meta name="description" content="Browse bulk B2B products from verified Egyptian suppliers. Wholesale prices for all industries."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .product-filters { 
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.5rem; margin-bottom: 2rem;
+    }
+    .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+    .filter-group { display: flex; flex-direction: column; gap: .5rem; }
+    .filter-group label { font-size: .8rem; color: var(--muted); font-weight: 500; }
+    .filter-select, .filter-input {
+      width: 100%; padding: .7rem 1rem;
+      background: var(--surface); border: 1px solid var(--edge2);
+      border-radius: var(--r); color: var(--white);
+      font-size: .85rem; outline: none; transition: border-color .2s;
+    }
+    .filter-select:focus, .filter-input:focus { border-color: var(--purple); }
+    .filter-checkbox { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .85rem; }
+    .filter-checkbox input { accent-color: var(--purple); }
+    .clear-filters { 
+      color: var(--purple3); font-size: .8rem; cursor: pointer;
+      transition: color .2s; text-decoration: underline;
+    }
+    .clear-filters:hover { color: var(--purple2); }
+    .sort-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .sort-select {
+      padding: .5rem 1rem; background: var(--surface);
+      border: 1px solid var(--edge2); border-radius: var(--r);
+      color: var(--muted); font-size: .8rem; outline: none;
+    }
+    .sort-select:focus { border-color: var(--purple); }
+    .results-count { color: var(--muted); font-size: .85rem; }
+    .product-grid { 
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); 
+      gap: 1.5rem; 
+    }
+    .product-card {
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); overflow: hidden;
+      transition: all .25s;
+    }
+    .product-card:hover {
+      border-color: rgba(124,58,237,.35);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(124,58,237,.1);
+    }
+    .product-img {
+      height: 180px; 
+      background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(124,58,237,.05));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 4rem; border-bottom: 1px solid var(--edge);
+      transition: transform .4s ease;
+    }
+    .product-card:hover .product-img { transform: scale(1.1); }
+    .product-body { padding: 1.2rem; }
+    .product-name { font-family: var(--ff-head); font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--white); }
+    .product-supplier { color: var(--purple3); font-size: .78rem; margin-top: .3rem; font-weight: 600; }
+    .product-price {
+      font-family: var(--ff-head); font-size: 1.2rem; font-weight: 800;
+      color: var(--purple2); margin-top: .6rem;
+    }
+    .product-price span { font-size: .75rem; color: var(--dim); font-family: var(--ff-body); font-weight: 300; }
+    .product-moq { font-size: .75rem; color: var(--dim); margin-top: .3rem; }
+    .product-footer {
+      padding: 1rem 1.2rem; border-top: 1px solid var(--edge);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .stock-badge {
+      font-size: .72rem; padding: .25rem .6rem; border-radius: 999px;
+      font-weight: 600; text-transform: uppercase;
+    }
+    .stock-badge.in-stock { 
+      background: rgba(34,197,94,.15); color: var(--green);
+      border: 1px solid rgba(34,197,94,.3);
+    }
+    .stock-badge.out-stock { 
+      background: rgba(239,68,68,.15); color: var(--red);
+      border: 1px solid rgba(239,68,68,.3);
+    }
+    .add-cart-btn {
+      background: var(--purple); color: #fff; border: none;
+      border-radius: 999px; padding: .5rem 1.1rem; font-size: .8rem;
+      font-weight: 600; transition: all .2s; cursor: pointer;
+      display: flex; align-items: center; gap: .4rem;
+    }
+    .add-cart-btn:hover { 
+      background: var(--purple2); 
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(124,58,237,.4);
+    }
+    .add-cart-btn:disabled {
+      opacity: .5; cursor: not-allowed; transform: none;
+    }
+    @media (max-width: 900px) {
+      .product-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .product-grid { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .sort-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div><div id="cur2"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html" class="active">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn pill">
+        <i class="fas fa-shopping-cart"></i> Cart
+        <span class="cart-badge" style="display:none">0</span>
+      </a>
+      <a href="login.html" class="pill pill-g">Sign In</a>
+      <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+    </div>
+    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a><a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a><a href="categories.html">Categories</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span>Products</span></div>
+      <div class="page-tag"><span></span> Bulk B2B</div>
+      <h1>Browse <em>Products</em></h1>
+      <p>Find bulk products from verified Egyptian suppliers. All prices are wholesale B2B rates.</p>
+    </div>
+  </div>
+
+  <!-- Products Section -->
+  <section class="section">
+    <!-- Filters -->
+    <div class="product-filters" data-reveal>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label>Category</label>
+          <select class="filter-select" id="filter-category">
+            <option value="">All Categories</option>
+            <option value="food">Food & Beverage</option>
+            <option value="electronics">Electronics</option>
+            <option value="construction">Construction</option>
+            <option value="textiles">Textiles</option>
+            <option value="industrial">Industrial</option>
+            <option value="chemicals">Chemicals</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Max Price (EGP)</label>
+          <input type="range" class="filter-input" id="filter-price" min="0" max="50000" value="50000"/>
+          <span style="color:var(--purple3);font-size:.8rem" id="price-value">50,000 EGP</span>
+        </div>
+        <div class="filter-group" style="justify-content:flex-end">
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-stock"/> In Stock Only
+          </label>
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-featured"/> Featured Only
+          </label>
+        </div>
+        <div class="filter-group" style="justify-content:flex-end">
+          <span class="clear-filters" onclick="clearFilters()">Clear Filters</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sort Bar -->
+    <div class="sort-bar" data-reveal>
+      <span class="results-count" id="results-count">Loading products…</span>
+      <select class="sort-select" id="sort-select">
+        <option value="name">Name A–Z</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="moq">Min. Order</option>
+      </select>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="product-grid" id="product-grid">
+      <div class="loader"><div class="spin"></div></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" style="display:none;text-align:center;padding:4rem 2rem;color:var(--muted)">
+      <div class="empty-icon">📦</div>
+      <h3>No products found</h3>
+      <p>Try adjusting your filters or search query.</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section-sm" style="background:var(--deep);border-top:1px solid var(--edge);border-bottom:1px solid var(--edge)">
+    <div class="cta-section">
+      <p class="sec-label">Are You a Supplier?</p>
+      <h2>List Your <em>Products</em> Today</h2>
+      <p>Reach thousands of B2B buyers across Egypt. Free to start listing.</p>
+      <div class="cta-btns">
+        <a href="contact.html#supplier" class="btn btn-primary"><i class="fas fa-plus"></i> Start Listing</a>
+        <a href="contact.html" class="btn btn-outline"><i class="fas fa-comment"></i> Talk to Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace. Connecting verified suppliers with businesses across all sectors.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="suppliers.html">Suppliers</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="categories.html">Categories</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Industries</h4>
+        <ul>
+          <li><a href="categories.html?cat=food">Food</a></li>
+          <li><a href="categories.html?cat=electronics">Electronics</a></li>
+          <li><a href="categories.html?cat=construction">Construction</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="divider"/>
+    <div class="ft-bottom">
+      <p>© 2026 SupplyBridge.</p>
+    </div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    let allProducts = [];
+    let filteredProducts = [];
+
+    // Update price slider value
+    document.getElementById('filter-price')?.addEventListener('input', (e) => {
+      document.getElementById('price-value').textContent = 
+        Number(e.target.value).toLocaleString() + ' EGP';
+    });
+
+    async function loadProducts() {
+      try {
+        allProducts = await sbFetch('products');
+        filteredProducts = [...allProducts];
+        renderProducts();
+      } catch(e) {
+        document.getElementById('product-grid').innerHTML = 
+          '<p style="color:var(--muted);text-align:center;padding:2rem;grid-column:1/-1">Unable to load products.</p>';
+      }
+    }
+
+    function getProductLogo(p) {
+      if (p.name && p.name.toLowerCase().includes('hdpe plastic pipes')) {
+        return `<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+          <svg width="180" height="80" viewBox="0 0 180 80" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="25" width="140" height="30" rx="4" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+            <rect x="20" y="30" width="140" height="20" rx="3" fill="#0f172a" stroke="#60a5fa" stroke-width="1"/>
+            <rect x="24" y="28" width="132" height="5" rx="2" fill="white" fill-opacity="0.07"/>
+            <ellipse cx="20" cy="40" rx="7" ry="15" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+            <ellipse cx="20" cy="40" rx="4" ry="10" fill="#060e1f"/>
+            <ellipse cx="160" cy="40" rx="7" ry="15" fill="#1e3a5f" stroke="#3b82f6" stroke-width="1.5"/>
+            <ellipse cx="160" cy="40" rx="4" ry="10" fill="#060e1f"/>
+          </svg>
+        </div>`;
+      }
+      return p.emoji || '📦';
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      const emptyState = document.getElementById('empty-state');
+      const resultsCount = document.getElementById('results-count');
+
+      if (filteredProducts.length === 0) {
+        grid.style.display = 'none';
+        emptyState.style.display = 'block';
+        resultsCount.textContent = '0 products found';
+        return;
+      }
+
+      grid.style.display = 'grid';
+      emptyState.style.display = 'none';
+      resultsCount.textContent = `${filteredProducts.length} product${filteredProducts.length !== 1 ? 's' : ''} found`;
+
+      grid.innerHTML = filteredProducts.map(p => `
+        <div class="product-card" data-reveal>
+          <div class="product-img">${getProductLogo(p)}</div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-supplier">${p.supplier_name}</div>
+            <div class="product-price">${Number(p.price).toLocaleString()} EGP <span>/ ${p.unit}</span></div>
+            <div class="product-moq">Min. order: ${p.moq} ${p.unit}</div>
+          </div>
+          <div class="product-footer">
+            <span class="stock-badge ${p.in_stock ? 'in-stock' : 'out-stock'}">
+              ${p.in_stock ? '✓ In Stock' : '✕ Out'}
+            </span>
+            <button class="add-cart-btn" 
+              onclick="addToCart({id:'${p.id}',name:'${escHtml(p.name)}',price:${p.price},unit:'${p.unit}',moq:${p.moq},emoji:'${p.emoji || '📦'}'})"
+              ${!p.in_stock ? 'disabled' : ''}>
+              <i class="fas fa-plus"></i> ${p.in_stock ? 'Add' : 'Unavailable'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterProducts() {
+      const category = document.getElementById('filter-category').value;
+      const maxPrice = Number(document.getElementById('filter-price').value);
+      const inStock = document.getElementById('filter-stock').checked;
+      const featured = document.getElementById('filter-featured').checked;
+
+      filteredProducts = allProducts.filter(p => {
+        if (category && p.category !== category) return false;
+        if (p.price > maxPrice) return false;
+        if (inStock && !p.in_stock) return false;
+        if (featured && !p.featured) return false;
+        return true;
+      });
+
+      sortProducts();
+      renderProducts();
+    }
+
+    function sortProducts() {
+      const sort = document.getElementById('sort-select').value;
+      filteredProducts.sort((a, b) => {
+        if (sort === 'name') return a.name.localeCompare(b.name);
+        if (sort === 'price-asc') return a.price - b.price;
+        if (sort === 'price-desc') return b.price - a.price;
+        if (sort === 'moq') return a.moq - b.moq;
+        return 0;
+      });
+    }
+
+    function clearFilters() {
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-price').value = 50000;
+      document.getElementById('price-value').textContent = '50,000 EGP';
+      document.getElementById('filter-stock').checked = false;
+      document.getElementById('filter-featured').checked = false;
+      filteredProducts = [...allProducts];
+      sortProducts();
+      renderProducts();
+    }
+
+    function escHtml(s) { return (s||'').replace(/'/g,"\\'"); }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProducts();
+      document.getElementById('filter-category').addEventListener('change', filterProducts);
+      document.getElementById('filter-price').addEventListener('input', filterProducts);
+      document.getElementById('filter-stock').addEventListener('change', filterProducts);
+      document.getElementById('filter-featured').addEventListener('change', filterProducts);
+      document.getElementById('sort-select').addEventListener('change', () => { 
+        sortProducts(); 
+        renderProducts(); 
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Contact — SupplyBridge</title>
+  <meta name="description" content="Get in touch with SupplyBridge. Submit a buyer inquiry, register as a supplier, or reach our team directly."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .contact-layout { 
+      display: grid; 
+      grid-template-columns: 1fr 420px; 
+      gap: 2.5rem; 
+      align-items: start; 
+    }
+
+    .contact-info { }
+    .contact-info h2 { font-family: var(--ff-head); font-size: clamp(1.8rem,3vw,2.5rem); font-weight: 800; margin-bottom: .8rem; }
+    .contact-info h2 em { font-style: normal; color: var(--purple2); }
+    .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+
+    .contact-methods { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2.5rem; }
+    .contact-method {
+      background: var(--card); border: 1px solid var(--edge);
+      border-radius: var(--r2); padding: 1.2rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .contact-method:hover { 
+      border-color: rgba(124,58,237,.4); 
+      transform: translateX(4px);
+    }
+    .contact-method-icon {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(124,58,237,.05)); 
+      border: 1px solid rgba(124,58,237,.25);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--purple3); font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(124,58,237,.1);
+    }
+    .contact-method-info .label { font-size: .75rem; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+    .contact-method-info .value { font-weight: 600; font-size: .9rem; margin-top: .1rem; }
+    .contact-method-info .value a { color: var(--white); }
+
+    /* Type tabs - Enhanced */
+    .type-tabs { 
+      display: grid; 
+      grid-template-columns: repeat(3, 1fr); 
+      gap: .4rem; 
+      margin-bottom: 1.8rem;
+      background: rgba(255,255,255,.03);
+      padding: .3rem;
+      border-radius: 14px;
+      border: 1px solid var(--edge2);
+    }
+    .type-tab {
+      padding: .75rem .5rem; 
+      border-radius: 10px; 
+      border: none;
+      background: transparent; 
+      color: var(--muted); 
+      font-size: .8rem; 
+      font-family: var(--ff-body);
+      transition: all .25s ease; 
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .type-tab.active { 
+      background: linear-gradient(135deg, var(--purple), var(--purple2)); 
+      color: white; 
+      box-shadow: 0 4px 14px rgba(124,58,237,.35);
+      transform: translateY(-1px);
+    }
+    .type-tab:hover:not(.active) { 
+      background: rgba(255,255,255,.08); 
+      color: var(--white); 
+    }
+
+    /* Form card - Major Enhancements */
+    .form-card {
+      background: linear-gradient(145deg, var(--card), rgba(255,255,255,.02)); 
+      border: 1px solid var(--edge);
+      border-radius: 24px; 
+      padding: 2.2rem;
+      position: sticky;
+      top: 100px;
+      box-shadow: 
+        0 20px 60px rgba(0,0,0,.25),
+        0 8px 25px rgba(124,58,237,.15),
+        inset 0 1px 0 rgba(255,255,255,.1);
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .form-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 25px 70px rgba(0,0,0,.3),
+        0 12px 35px rgba(124,58,237,.25),
+        inset 0 1px 0 rgba(255,255,255,.15);
+    }
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--purple2), var(--purple3));
+      border-radius: 24px 24px 0 0;
+      opacity: .8;
+    }
+    .form-card h3 { 
+      font-family: var(--ff-head); 
+      font-size: 1.25rem; 
+      font-weight: 700; 
+      margin-bottom: 1.8rem; 
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--edge2);
+      position: relative;
+    }
+    .form-card h3::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 60px;
+      height: 2px;
+      background: var(--purple);
+      border-radius: 2px;
+    }
+
+    .form-success {
+      text-align: center; padding: 2.5rem 2rem;
+      display: none;
+      background: linear-gradient(135deg, rgba(34,197,94,.1), rgba(34,197,94,.03));
+      border-radius: 18px;
+      border: 1px solid rgba(34,197,94,.3);
+    }
+    .form-success.show { display: block; animation: slideIn .3s ease; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .form-success .success-icon { 
+      font-size: 3.5rem; 
+      margin-bottom: 1.2rem; 
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(34,197,94,.3));
+    }
+    .form-success h3 { 
+      font-family: var(--ff-head); 
+      font-size: 1.4rem; 
+      font-weight: 800; 
+      margin-bottom: .6rem;
+      border: none;
+      padding: 0;
+    }
+    .form-success h3::after { display: none; }
+    .form-success p { color: var(--muted); line-height: 1.8; }
+
+    /* Form inputs - Enhanced */
+    .form-group { position: relative; }
+    .form-label { 
+      display: block; 
+      font-size: .82rem; 
+      font-weight: 600; 
+      margin-bottom: .5rem; 
+      color: var(--white);
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: .85rem 1.1rem;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--edge2);
+      border-radius: 12px;
+      color: var(--white);
+      font-size: .95rem;
+      font-family: var(--ff-body);
+      transition: all .25s ease;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--purple);
+      background: rgba(124,58,237,.08);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.15);
+    }
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--dim);
+      opacity: .8;
+    }
+    .form-textarea { 
+      min-height: 120px; 
+      resize: vertical; 
+      line-height: 1.6;
+    }
+    .form-select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    .form-row { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 1rem; 
+    }
+
+    /* Submit button - Enhanced */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--purple2));
+      border: none;
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      font-weight: 600;
+      font-size: .95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .6rem;
+      cursor: pointer;
+      transition: all .3s ease;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(124,58,237,.35);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+      transition: left .5s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(124,58,237,.5);
+    }
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+    .btn-primary:disabled {
+      opacity: .7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* FAQ - Slight enhancements */
+    .faq-item {
+      border-bottom: 1px solid var(--edge); 
+      overflow: hidden;
+      transition: background .2s;
+    }
+    .faq-item:hover {
+      background: rgba(255,255,255,.02);
+    }
+    .faq-q {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 0; background: none; border: none;
+      color: var(--white); font-family: var(--ff-body); font-size: .92rem;
+      width: 100%; text-align: left; font-weight: 600;
+      cursor: pointer;
+      transition: color .2s;
+    }
+    .faq-q:hover { color: var(--purple3); }
+    .faq-icon { 
+      color: var(--purple3); 
+      transition: transform .3s ease; 
+      flex-shrink: 0; 
+      margin-left: 1rem;
+      width: 20px;
+      text-align: center;
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a { 
+      color: var(--muted); 
+      font-size: .87rem; 
+      line-height: 1.8; 
+      padding-bottom: 1.2rem; 
+      display: none;
+      padding-right: 1rem;
+    }
+    .faq-item.open .faq-a { display: block; animation: fadeIn .25s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1100px) {
+      .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
+      .form-card { 
+        position: static; 
+        max-width: 600px; 
+        margin: 0 auto; 
+      }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .type-tabs { grid-template-columns: 1fr; }
+      .form-card { padding: 1.8rem; border-radius: 20px; }
+    }
+
+    /* Floating animation for form on load */
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(20px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .form-card[data-reveal] {
+      animation: floatIn .5s ease forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div>
+  <div id="cur2"></div>
+
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+<div class="nav-right">
+  <a href="cart.html" class="cart-btn pill">
+    <i class="fas fa-shopping-cart"></i> Cart
+    <span class="cart-badge" style="display:none">0</span>
+  </a>
+  <a href="login.html" class="pill pill-g">Sign In</a>
+  <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+</div>    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a>
+    <a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a>
+    <a href="categories.html">Categories</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Page Hero -->
+  <div class="page-hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span>Contact</span></div>
+      <div class="page-tag"><span></span> Reach Out</div>
+      <h1>Get in <em>Touch</em></h1>
+      <p>Submit a buyer enquiry, register as a supplier, or just say hello. We respond within 24 hours.</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="contact-layout">
+
+      <!-- Left: Info -->
+      <div>
+        <div data-reveal>
+          <h2>Let's <em>Talk Business</em></h2>
+          <p>Whether you're a buyer looking for bulk sourcing, a supplier wanting to list your products, or just curious about SupplyBridge — we're here to help.</p>
+        </div>
+<br>
+        <div class="contact-methods" data-reveal>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-envelope"></i></div>
+            <div class="contact-method-info">
+              <div class="label">Email</div>
+              <div class="value"><a href="mailto:hello@supplybridge.eg">SupplyBridge@gmail.com</a></div>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-phone"></i></div>
+            <div class="contact-method-info">
+              <div class="label">Phone / WhatsApp</div>
+              <div class="value"><a href="tel:+201012345678">+20 1156923867</a></div>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="contact-method-info">
+              <div class="label">Office</div>
+              <div class="value">Suez, Egypt</div>
+            </div>
+          </div>
+          <div class="contact-method">
+            <div class="contact-method-icon"><i class="fas fa-clock"></i></div>
+            <div class="contact-method-info">
+              <div class="label">Working Hours</div>
+              <div class="value">Sunday–Thursday, 9 AM–6 PM EGT</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div data-reveal>
+          <p class="sec-label" style="margin-bottom:.6rem">Common Questions</p>
+          <h3 style="font-family:var(--ff-head);font-size:1.3rem;font-weight:800;margin-bottom:1.5rem">FAQs</h3>
+          <div id="faq-list">
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Is SupplyBridge free to use? <i class="fas fa-plus faq-icon"></i></button>
+              <div class="faq-a">Yes. Browsing suppliers and products is completely free. Submitting enquiries is also free. We charge no commission on deals made through the platform.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">How are suppliers verified? <i class="fas fa-plus faq-icon"></i></button>
+              <div class="faq-a">We manually review trade registration documents, business licences, and product quality samples before issuing a verified badge to any supplier on the platform.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Can I place an order directly? <i class="fas fa-plus faq-icon"></i></button>
+              <div class="faq-a">You can add products to your cart and submit a bulk order request. Our team then connects you directly with the supplier to finalise pricing, delivery terms, and payment.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">How do I register as a supplier? <i class="fas fa-plus faq-icon"></i></button>
+              <div class="faq-a">Fill in the supplier registration form on this page. We'll review your information within 2–3 business days and contact you with next steps.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Do you ship outside Egypt? <i class="fas fa-plus faq-icon"></i></button>
+              <div class="faq-a">Currently, SupplyBridge operates within Egypt. Export enquiries can be directed to individual suppliers who may have export capabilities — contact us and we'll help you connect.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Form - Enhanced -->
+      <div class="form-card" id="form-anchor" data-reveal>
+        <h3>Send an Enquiry</h3>
+
+        <!-- Type tabs -->
+        <div class="type-tabs">
+          <button class="type-tab active" id="tab-buyer" onclick="switchType('buyer')">🛒 Buyer</button>
+          <button class="type-tab" id="tab-supplier" onclick="switchType('supplier')">🏭 Supplier</button>
+          <button class="type-tab" id="tab-general" onclick="switchType('general')">💬 General</button>
+        </div>
+
+        <div id="form-body">
+          <form id="enquiry-form" onsubmit="submitForm(event)">
+            <input type="hidden" id="form-type" value="buyer"/>
+            <div style="display:flex;flex-direction:column;gap:1.2rem">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input class="form-input" type="text" id="f-name" placeholder="Ahmed Mohamed" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Company *</label>
+                  <input class="form-input" type="text" id="f-company" placeholder="Acme Co." required/>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email *</label>
+                  <input class="form-input" type="email" id="f-email" placeholder="ahmed@company.com" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input class="form-input" type="tel" id="f-phone" placeholder="+20 10…"/>
+                </div>
+              </div>
+
+              <!-- Buyer-specific -->
+              <div id="buyer-fields">
+                <div class="form-group">
+                  <label class="form-label">Looking to source?</label>
+                  <input class="form-input" type="text" id="f-product" placeholder="e.g. UHT Milk, Steel Rebar…"/>
+                </div>
+                <div class="form-group" style="margin-top:.5rem">
+                  <label class="form-label">Industry</label>
+                  <select class="form-select" id="f-category">
+                    <option value="">Select industry…</option>
+                    <option value="food">Food & Beverage</option>
+                    <option value="electronics">Electronics & Tech</option>
+                    <option value="construction">Construction</option>
+                    <option value="textiles">Textiles & Fashion</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="chemicals">Chemicals & Raw</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Supplier-specific -->
+              <div id="supplier-fields" style="display:none">
+                <div class="form-group">
+                  <label class="form-label">Industry *</label>
+                  <select class="form-select" id="f-sup-category">
+                    <option value="">Select your industry…</option>
+                    <option value="food">Food & Beverage</option>
+                    <option value="electronics">Electronics & Tech</option>
+                    <option value="construction">Construction</option>
+                    <option value="textiles">Textiles & Fashion</option>
+                    <option value="industrial">Industrial</option>
+                    <option value="chemicals">Chemicals & Raw</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-top:.5rem">
+                  <label class="form-label">Products you supply</label>
+                  <input class="form-input" type="text" id="f-sup-products" placeholder="e.g. Cement, Steel…"/>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Message *</label>
+                <textarea class="form-textarea" id="f-message" placeholder="Tell us about your requirements…" required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem">
+                <i class="fas fa-paper-plane"></i> Send Enquiry
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Success state -->
+        <div class="form-success" id="form-success">
+          <div class="success-icon"><i class="fas fa-circle-check"></i></div>
+          <h3>Enquiry Submitted!</h3>
+          <p>Thank you for reaching out. Our team will review your enquiry and get back to you within 24 hours.</p>
+          <button class="btn btn-outline" style="margin-top:1.5rem;background:rgba(255,255,255,.08);border-color:var(--edge)" onclick="resetForm()">Send Another →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace.</p>
+      </div>
+      <div class="ft-col"><h4>Platform</h4><ul><li><a href="suppliers.html">Suppliers</a></li><li><a href="products.html">Products</a></li><li><a href="categories.html">Categories</a></li></ul></div>
+      <div class="ft-col"><h4>Industries</h4><ul><li><a href="categories.html?cat=food">Food & Beverage</a></li><li><a href="categories.html?cat=electronics">Electronics</a></li><li><a href="categories.html?cat=construction">Construction</a></li></ul></div>
+      <div class="ft-col"><h4>Company</h4><ul><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    </div>
+    <hr class="divider"/>
+    <div class="ft-bottom"><p>© 2026 SupplyBridge.</p></div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    // ---- Type switcher ----
+    function switchType(type) {
+      document.getElementById('form-type').value = type;
+      ['buyer','supplier','general'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === type);
+      });
+      document.getElementById('buyer-fields').style.display    = type === 'buyer'    ? '' : 'none';
+      document.getElementById('supplier-fields').style.display = type === 'supplier' ? '' : 'none';
+    }
+
+    // ---- URL pre-fill ----
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      if (params.get('supplier')) {
+        document.getElementById('f-message').value = `I am interested in enquiring about ${params.get('supplier')}.`;
+      }
+      if (params.get('product')) {
+        document.getElementById('f-product').value = params.get('product');
+        document.getElementById('f-message').value = `I would like to enquire about bulk pricing for: ${params.get('product')}.`;
+      }
+      if (location.hash === '#supplier') switchType('supplier');
+    });
+
+    // ---- Submit ----
+    async function submitForm(e) {
+      e.preventDefault();
+      const type = document.getElementById('form-type').value;
+      const payload = {
+        name:    document.getElementById('f-name').value,
+        company: document.getElementById('f-company').value,
+        email:   document.getElementById('f-email').value,
+        phone:   document.getElementById('f-phone').value,
+        type,
+        message: document.getElementById('f-message').value
+      };
+      if (type === 'buyer') {
+        payload.message = `[Buyer] Looking for: ${document.getElementById('f-product').value}\nCategory: ${document.getElementById('f-category').value}\n\n${payload.message}`;
+      }
+      if (type === 'supplier') {
+        payload.message = `[Supplier] Products: ${document.getElementById('f-sup-products').value}\nCategory: ${document.getElementById('f-sup-category').value}\n\n${payload.message}`;
+      }
+
+      const btn = e.target.querySelector('[type="submit"]');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+
+      try {
+        await sbPost('inquiries', payload);
+        document.getElementById('form-body').style.display = 'none';
+        document.getElementById('form-success').classList.add('show');
+      } catch(err) {
+        document.getElementById('form-body').style.display = 'none';
+        document.getElementById('form-success').classList.add('show');
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('enquiry-form').reset();
+      document.getElementById('form-body').style.display = '';
+      document.getElementById('form-success').classList.remove('show');
+    }
+
+    // ---- FAQ ----
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      item.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

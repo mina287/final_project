@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SupplyBridge — Egypt's B2B Marketplace</title>
+  <meta name="description" content="SupplyBridge connects verified Egyptian suppliers with businesses ready to buy in bulk."/>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    /* ==== THEME VARIABLES — DARK MODE ONLY ==== */
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --card-bg: rgba(255,255,255,0.03);
+      --card-hover: rgba(255,255,255,0.06);
+      --text-primary: #ffffff;
+      --text-secondary: #a0a0b0;
+      --text-muted: #6b6b7b;
+      --border-color: rgba(255,255,255,0.08);
+      --border-glow: rgba(124,58,237,0.3);
+      --purple: #7c3aed;
+      --purple2: #8b5cf6;
+      --purple3: #a78bfa;
+      --edge: rgba(255,255,255,0.1);
+      --edge2: rgba(255,255,255,0.15);
+      --deep: #0d0d14;
+      --muted: #888898;
+      --dim: #555565;
+      --amber: #fbbf24;
+      --green: #22c55e;
+      --red: #ef4444;
+      
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
+      --shadow-md: 0 8px 32px rgba(0,0,0,0.5);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,0.6);
+      --shadow-glow: 0 0 40px rgba(124,58,237,0.25);
+      --shadow-hover: 0 25px 70px rgba(0,0,0,0.7), 0 0 50px rgba(124,58,237,0.3);
+      
+      --card-glass: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      --card-glass-hover: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+      
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    /* ==== BASE ==== */
+    * { transition: background-color .3s ease, border-color .3s ease, color .2s ease; }
+    body { 
+      background: var(--bg-primary); 
+      color: var(--text-primary);
+      font-family: var(--ff-body, 'Inter', system-ui, -apple-system, sans-serif);
+    }
+
+    /* ==== NAV ==== */
+    nav {
+      background: rgba(10,10,15,0.8);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--edge);
+    }
+
+    /* ==== HERO — LEFT ALIGNED ==== */
+    .hero {
+      min-height: 90vh; display: flex; flex-direction: column;
+      justify-content: center; padding: 5rem 5% 3rem;
+      position: relative; overflow: hidden;
+      background: radial-gradient(ellipse at top, rgba(124,58,237,0.08), transparent 60%);
+    }
+    .orb { 
+      position: absolute; border-radius: 50%; 
+      filter: blur(100px); pointer-events: none;
+      animation: pulse 8s ease-in-out infinite;
+    }
+    .o1 { 
+      width: 750px; height: 750px; 
+      background: radial-gradient(circle, rgba(124,58,237,.2), transparent 70%); 
+      top: -250px; right: -250px;
+    }
+    .o2 { 
+      width: 450px; height: 450px; 
+      background: radial-gradient(circle, rgba(124,58,237,.12), transparent 70%); 
+      bottom: -100px; left: 5%;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: .6; transform: scale(1); }
+      50% { opacity: .9; transform: scale(1.05); }
+    }
+    .hgrid {
+      position: absolute; inset: 0;
+      background-image: 
+        linear-gradient(rgba(124,58,237,.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,.1) 1px, transparent 1px);
+      background-size: 70px 70px;
+      mask-image: radial-gradient(ellipse 75% 85% at 50% 45%, black 30%, transparent 75%);
+      opacity: .5; pointer-events: none;
+    }
+    .hi { 
+      position: relative; z-index: 3; max-width: 800px; 
+      text-align: left; margin: 0;
+    }
+    
+    .hbadge {
+      display: inline-flex; align-items: center; gap: .7rem;
+      background: linear-gradient(135deg, rgba(124,58,237,.25), rgba(124,58,237,.1)); 
+      border: 1px solid var(--border-glow);
+      border-radius: 999px; padding: .5rem 1.3rem;
+      font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+      color: var(--purple3); margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(124,58,237,.2), inset 0 1px 0 rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+    }
+    .hbadge span { 
+      width: 7px; height: 7px; 
+      background: linear-gradient(135deg, var(--purple2), var(--purple3)); 
+      border-radius: 50%; display: block;
+      box-shadow: 0 0 15px var(--purple2);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+    
+    h1.ht {
+      font-family: var(--ff-head, 'Inter', system-ui); font-size: clamp(2.5rem,8vw,5rem);
+      font-weight: 800; line-height: 1.1; letter-spacing: -2px;
+      margin-bottom: 1.5rem; color: var(--text-primary);
+      text-align: left;
+    }
+    h1.ht em { 
+      font-style: normal; 
+      background: linear-gradient(135deg, var(--purple2), var(--purple3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(124,58,237,0.3));
+    }
+    .hsub {
+      font-size: 1.05rem; color: var(--text-muted); line-height: 1.9;
+      max-width: 520px; margin: 0 0 2.5rem;
+      text-align: left;
+    }
+    
+    .hbtns { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: flex-start; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--purple), var(--purple2));
+      border: none; border-radius: 16px; padding: 1rem 1.8rem;
+      font-weight: 600; font-size: .95rem; display: inline-flex;
+      align-items: center; gap: .7rem; cursor: pointer;
+      transition: all .3s ease; position: relative; overflow: hidden;
+      box-shadow: 0 10px 30px rgba(124,58,237,.4), inset 0 1px 0 rgba(255,255,255,0.2);
+      text-decoration: none; color: white;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+      transition: left .6s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 45px rgba(124,58,237,.55), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .btn-primary:hover::before { left: 100%; }
+    .btn-outline {
+      background: var(--card-glass); border: 1px solid var(--edge2);
+      border-radius: 16px; padding: 1rem 1.8rem;
+      font-weight: 600; font-size: .95rem; display: inline-flex;
+      align-items: center; gap: .7rem; cursor: pointer;
+      transition: all .3s ease; color: var(--text-primary);
+      text-decoration: none; backdrop-filter: blur(10px);
+    }
+    .btn-outline:hover {
+      background: var(--card-glass-hover); border-color: var(--purple);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* ==== TRUST BELT ==== */
+    .trust-belt {
+      display: flex; flex-wrap: nowrap; gap: 1.5rem;
+      align-items: center; justify-content: center;
+      padding: 1.5rem 5%; overflow-x: auto;
+      border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+      background: linear-gradient(180deg, transparent, rgba(124,58,237,.04), transparent);
+      scrollbar-width: none;
+    }
+    .trust-belt::-webkit-scrollbar { display: none; }
+    .trust-item {
+      display: flex; align-items: center; gap: .6rem;
+      color: var(--text-muted); font-size: .8rem; font-weight: 500;
+      padding: .5rem .9rem; border-radius: 999px;
+      transition: all .25s ease; white-space: nowrap; flex-shrink: 0;
+      background: var(--card-bg); border: 1px solid var(--edge);
+    }
+    .trust-item:hover {
+      background: rgba(124,58,237,.15); color: var(--purple3);
+      border-color: var(--purple); transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(124,58,237,.2);
+    }
+    .trust-item i { color: var(--purple3); font-size: 1rem; }
+
+    /* ==== SECTION HEADERS — LEFT ALIGNED (Default) ==== */
+    .sec-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      padding: 0 5%;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+      text-align: left;
+    }
+    .sec-head > div {
+      text-align: left;
+    }
+    .sec-label {
+      font-size: .75rem;
+      color: var(--purple3);
+      text-transform: uppercase;
+      letter-spacing: .15em;
+      font-weight: 600;
+      margin-bottom: .5rem;
+    }
+    .sec-title {
+      font-family: var(--ff-head);
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.2;
+      text-align: left;
+    }
+    .sec-title em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--purple2), var(--purple3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .view-all {
+      font-size: .85rem;
+      color: var(--purple3);
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all .2s ease;
+    }
+    .view-all:hover {
+      color: var(--purple2);
+      transform: translateX(5px);
+    }
+
+    /* ==== CENTERED SECTION HEADERS (For How It Works & Testimonials) ==== */
+    .sec-head-center {
+      text-align: center;
+      display: block;
+      margin-bottom: 2.5rem;
+      padding: 0 5%;
+    }
+    .sec-head-center .sec-label {
+      text-align: center;
+    }
+    .sec-head-center .sec-title {
+      text-align: center;
+    }
+
+    /* ==== CATEGORIES ==== */
+    .cbg { 
+      background: var(--deep); 
+      border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+      position: relative;
+    }
+    .cat-grid { 
+      display: grid; grid-template-columns: repeat(3, 1fr); 
+      gap: 1.2rem; position: relative; z-index: 2;
+      max-width: 1100px; margin: 0 auto; padding: 0 5%;
+    }
+    .cat-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 1.6rem 1.3rem;
+      display: flex; flex-direction: column; gap: .8rem;
+      transition: all .35s ease; position: relative; overflow: hidden;
+      backdrop-filter: blur(12px); text-decoration: none; color: inherit;
+      text-align: center;
+    }
+    .cat-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(124,58,237,.1), transparent 50%);
+      opacity: 0; transition: opacity .3s ease; pointer-events: none;
+    }
+    .cat-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .cat-card:hover::before { opacity: 1; }
+    .cat-icon { font-size: 2.2rem; margin-bottom: .2rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,.3)); }
+    .cat-name { font-weight: 700; font-size: .95rem; color: var(--text-primary); }
+    .cat-arrow { 
+      font-size: .78rem; color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center; gap: .3rem;
+      transition: all .25s ease;
+    }
+    .cat-card:hover .cat-arrow { color: var(--purple3); gap: .6rem; }
+
+    /* ==== SUPPLIERS with LETTER INITIALS ==== */
+    .supplier-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 1.3rem; max-width: 900px; margin: 0 auto; padding: 0 5%;
+    }
+    .supplier-mini-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 1.5rem;
+      display: flex; flex-direction: column; gap: 1rem;
+      transition: all .35s ease; backdrop-filter: blur(12px);
+      position: relative; overflow: hidden;
+    }
+    .supplier-mini-card::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), var(--purple2), transparent);
+      opacity: 0; transition: opacity .3s ease;
+    }
+    .supplier-mini-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .supplier-mini-card:hover::after { opacity: 1; }
+    
+    .supplier-header {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .supplier-logo {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, rgba(124,58,237,.25), rgba(124,58,237,.1));
+      border: 2px solid var(--border-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-head); font-weight: 800; color: var(--purple3);
+      font-size: 1.4rem; flex-shrink: 0;
+      box-shadow: 0 4px 15px rgba(124,58,237,.2);
+    }
+    .supplier-info { flex: 1; }
+    .supplier-name { font-weight: 700; font-size: 1.05rem; color: var(--text-primary); margin-bottom: .2rem; }
+    .supplier-cat { font-size: .8rem; color: var(--purple3); font-weight: 600; }
+    .supplier-desc { 
+      color: var(--text-muted); font-size: .88rem; line-height: 1.65;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .supplier-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; }
+    .supplier-tag {
+      font-size: .72rem; padding: .25rem .65rem;
+      background: rgba(124,58,237,.15); border: 1px solid rgba(124,58,237,.3);
+      border-radius: 999px; color: var(--purple3); font-weight: 500;
+      transition: all .2s ease;
+    }
+    .supplier-tag:hover {
+      background: rgba(124,58,237,.25);
+      transform: translateY(-1px);
+    }
+
+    /* ==== PRODUCTS ==== */
+    .pbg { 
+      background: var(--deep); 
+      border-top: 1px solid var(--edge);
+      position: relative;
+    }
+    .product-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem; max-width: 1100px; margin: 0 auto; padding: 0 5%;
+    }
+    .product-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); overflow: hidden;
+      transition: all .35s ease; backdrop-filter: blur(12px);
+      display: flex; flex-direction: column;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .product-img {
+      height: 130px; display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(124,58,237,.05));
+      border-bottom: 1px solid var(--edge);
+      transition: transform .4s ease;
+    }
+    .product-card:hover .product-img { transform: scale(1.1); }
+    .product-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; gap: .5rem; }
+    .product-name { font-weight: 700; font-size: 1rem; color: var(--text-primary); }
+    .product-supplier { font-size: .8rem; color: var(--purple3); font-weight: 600; }
+    .product-price { 
+      font-family: var(--ff-head); font-weight: 800; font-size: 1.1rem;
+      color: var(--purple2); margin-top: .2rem;
+    }
+    .product-footer {
+      padding: 1rem 1.2rem 1.2rem; display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--edge); gap: .6rem; flex-wrap: wrap;
+    }
+    .add-cart-btn {
+      background: linear-gradient(135deg, var(--purple), var(--purple2));
+      border: none; border-radius: 12px; padding: .6rem 1.1rem;
+      font-size: .85rem; font-weight: 600; color: white;
+      display: flex; align-items: center; gap: .5rem; cursor: pointer;
+      transition: all .25s ease;
+      box-shadow: 0 4px 15px rgba(124,58,237,.3);
+    }
+    .add-cart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124,58,237,.5);
+    }
+
+    /* ==== HOW IT WORKS ==== */
+    .hbg { border-bottom: 1px solid var(--edge); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1rem; max-width: 1100px; margin: 0 auto; padding: 0 5%;
+    }
+    .step-card {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 1.8rem 1.3rem;
+      text-align: center; transition: all .35s ease;
+      backdrop-filter: blur(12px);
+    }
+    .step-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .step-num {
+      font-family: var(--ff-head); font-size: 2.2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--purple2), var(--purple3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1; margin-bottom: .6rem;
+    }
+    .step-icon { font-size: 2.2rem; margin: .5rem 0 .8rem; filter: drop-shadow(0 4px 12px rgba(0,0,0,.2)); }
+    .step-title { font-weight: 700; font-size: 1rem; margin-bottom: .5rem; color: var(--text-primary); }
+    .step-desc { font-size: .85rem; color: var(--text-muted); line-height: 1.7; }
+
+    /* ==== TESTIMONIALS ==== */
+    .testimonials { 
+      background: var(--deep); 
+      border-bottom: 1px solid var(--edge);
+    }
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1.2rem; max-width: 1100px; margin: 0 auto; padding: 0 5%;
+    }
+    .tcard {
+      background: var(--card-glass); border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); padding: 1.8rem;
+      transition: all .35s ease; backdrop-filter: blur(12px);
+      position: relative;
+    }
+    .tcard::before {
+      content: '"'; position: absolute; top: 1.2rem; right: 1.5rem;
+      font-family: Georgia, serif; font-size: 4rem; font-weight: 200;
+      color: rgba(124,58,237,.15); line-height: 1; pointer-events: none;
+    }
+    .tcard:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-glass-hover);
+    }
+    .stars { color: var(--amber); font-size: .85rem; letter-spacing: 3px; margin-bottom: .8rem; }
+    .tcard-quote { 
+      color: var(--text-muted); font-size: .95rem; line-height: 1.8; 
+      margin-bottom: 1.3rem; position: relative; z-index: 2;
+    }
+    .tcard-author { display: flex; align-items: center; gap: .9rem; position: relative; z-index: 2; }
+    .tcard-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(124,58,237,.3), rgba(124,58,237,.15));
+      border: 2px solid var(--border-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--ff-head); font-weight: 700; color: var(--purple3); font-size: 1rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(124,58,237,.2);
+    }
+    .tcard-name { font-weight: 700; font-size: .95rem; color: var(--text-primary); }
+    .tcard-role { color: var(--text-muted); font-size: .78rem; }
+
+    /* ==== CTA ==== */
+    .ctabg { 
+      padding: 5rem 5%; 
+      background: linear-gradient(135deg, rgba(124,58,237,.15), rgba(124,58,237,.05), transparent);
+      border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge);
+      position: relative; overflow: hidden;
+    }
+    .ctabg::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(124,58,237,.2), transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(124,58,237,.1), transparent 50%);
+      pointer-events: none;
+    }
+    .cta-section {
+      max-width: 650px; margin: 0 auto; text-align: left; position: relative; z-index: 2;
+    }
+    .cta-section h2 {
+      font-family: var(--ff-head); font-size: clamp(1.8rem,5vw,2.8rem);
+      font-weight: 800; margin: 1rem 0 1.2rem; color: var(--text-primary);
+      text-align: left;
+    }
+    .cta-section p {
+      color: var(--text-muted); font-size: 1.05rem; line-height: 1.85;
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    .cta-btns { display: flex; gap: 1rem; justify-content: flex-start; flex-wrap: wrap; }
+
+    /* ==== FOOTER ==== */
+    footer { 
+      background: var(--deep);
+      border-top: 1px solid var(--edge);
+      padding-top: 3rem;
+    }
+    .ft-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 2.5rem; max-width: 1100px; margin: 0 auto; padding: 0 5% 2rem;
+    }
+    .ft-brand p { color: var(--text-muted); font-size: .9rem; line-height: 1.7; margin: .8rem 0 1rem; }
+    .ft-col h4 { font-size: 1rem; margin-bottom: 1rem; color: var(--text-primary); }
+    .ft-col ul { list-style: none; padding: 0; margin: 0; }
+    .ft-col li { margin-bottom: .5rem; }
+    .ft-col a { 
+      color: var(--text-muted); font-size: .88rem; text-decoration: none;
+      transition: all .2s; display: inline-block;
+    }
+    .ft-col a:hover { color: var(--purple3); transform: translateX(3px); }
+    .ft-bottom {
+      text-align: center; padding: 1.5rem 0; font-size: .85rem; color: var(--dim);
+      border-top: 1px solid var(--edge);
+    }
+
+    /* ==== ANIMATIONS ==== */
+    @keyframes floatIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    [data-reveal] { animation: floatIn .6s ease forwards; opacity: 0; }
+
+    /* ==== RESPONSIVE ==== */
+    @media (max-width: 900px) {
+      .sec-head { flex-direction: column; align-items: flex-start; gap: .5rem; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .supplier-grid { grid-template-columns: 1fr; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .ft-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .hero { padding: 4rem 4% 2rem; }
+      h1.ht { font-size: clamp(2rem,10vw,3.5rem); }
+      .cat-grid, .product-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .trust-belt { gap: 1rem; padding: 1rem 4%; }
+      .trust-item { font-size: .75rem; padding: .4rem .7rem; }
+      .ft-grid { grid-template-columns: 1fr; text-align: center; }
+      .cta-btns { flex-direction: column; align-items: flex-start; width: 100%; }
+      .btn-primary, .btn-outline { width: 100%; max-width: 280px; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div><div id="cur2"></div>
+
+  <!-- Nav — NO THEME TOGGLE -->
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+<div class="nav-right">
+  <a href="cart.html" class="cart-btn pill">
+    <i class="fas fa-shopping-cart"></i> Cart
+    <span class="cart-badge" style="display:none">0</span>
+  </a>
+  <a href="login.html" class="pill pill-g">Sign In</a>
+  <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+</div>    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a><a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a><a href="categories.html">Categories</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Hero — LEFT ALIGNED -->
+  <section class="hero">
+    <div class="hgrid"></div>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="hi">
+      <div class="hbadge"><span></span> Egypt's B2B Platform</div>
+      <h1 class="ht">One Platform.<br><em>Every</em> Industry.</h1>
+      <p class="hsub">Connect with verified Egyptian suppliers across food, electronics, construction, and more — bulk sourcing made simple.</p>
+      <div class="hbtns">
+        <a href="suppliers.html" class="btn btn-primary"><i class="fas fa-store"></i> Browse Suppliers</a>
+        <a href="products.html" class="btn btn-outline"><i class="fas fa-box-open"></i> View Products</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Belt -->
+  <div class="trust-belt">
+    <div class="trust-item"><i class="fas fa-shield-halved"></i> Verified</div>
+    <div class="trust-item"><i class="fas fa-bolt"></i> Fast</div>
+    <div class="trust-item"><i class="fas fa-handshake"></i> Direct</div>
+    <div class="trust-item"><i class="fas fa-truck"></i> Delivery</div>
+    <div class="trust-item"><i class="fas fa-lock"></i> Secure</div>
+    <div class="trust-item"><i class="fas fa-headset"></i> Support</div>
+  </div>
+
+  <!-- Categories — LEFT ALIGNED HEADER -->
+  <section class="section cbg">
+    <div class="sec-head" data-reveal style="padding-top:2rem">
+      <div>
+        <p class="sec-label">Industries</p>
+        <h2 class="sec-title">Browse <em>Categories</em></h2>
+      </div>
+      <a href="categories.html" class="view-all">All Categories →</a>
+    </div>
+    <div class="cat-grid">
+      <a href="categories.html?cat=food" class="cat-card" data-reveal><div class="cat-icon">🍎</div><div class="cat-name">Food & Beverage</div><div class="cat-arrow">Explore →</div></a>
+      <a href="categories.html?cat=electronics" class="cat-card" data-reveal data-delay=".05s"><div class="cat-icon">💻</div><div class="cat-name">Electronics</div><div class="cat-arrow">Explore →</div></a>
+      <a href="categories.html?cat=construction" class="cat-card" data-reveal data-delay=".1s"><div class="cat-icon">🏗️</div><div class="cat-name">Construction</div><div class="cat-arrow">Explore →</div></a>
+      <a href="categories.html?cat=textiles" class="cat-card" data-reveal data-delay=".15s"><div class="cat-icon">🧵</div><div class="cat-name">Textiles</div><div class="cat-arrow">Explore →</div></a>
+      <a href="categories.html?cat=industrial" class="cat-card" data-reveal data-delay=".2s"><div class="cat-icon">⚙️</div><div class="cat-name">Industrial</div><div class="cat-arrow">Explore →</div></a>
+      <a href="categories.html?cat=chemicals" class="cat-card" data-reveal data-delay=".25s"><div class="cat-icon">🧪</div><div class="cat-name">Chemicals</div><div class="cat-arrow">Explore →</div></a>
+    </div>
+  </section>
+
+  <!-- Featured Suppliers — LETTER INITIALS ONLY -->
+  <section class="section">
+    <div class="sec-head" data-reveal>
+      <div>
+        <p class="sec-label">Partners</p>
+        <h2 class="sec-title">Featured <em>Suppliers</em></h2>
+      </div>
+      <a href="suppliers.html" class="view-all">All Suppliers →</a>
+    </div>
+    <div class="supplier-grid" id="feat-suppliers">
+      <div class="loader"><div class="spin"></div></div>
+    </div>
+  </section>
+
+  <!-- Featured Products — LEFT ALIGNED HEADER -->
+  <section class="section pbg">
+    <div class="sec-head" data-reveal style="padding-top:2rem">
+      <div>
+        <p class="sec-label">Products</p>
+        <h2 class="sec-title">Browse by <em>Product</em></h2>
+      </div>
+      <a href="products.html" class="view-all">All Products →</a>
+    </div>
+    <div class="product-grid" id="feat-products">
+      <div class="loader"><div class="spin"></div></div>
+    </div>
+  </section>
+
+  <!-- How It Works — CENTERED HEADER -->
+  <section class="section hbg">
+    <div class="sec-head-center" data-reveal style="padding-top:2rem">
+      <p class="sec-label">Process</p>
+      <h2 class="sec-title">How It <em>Works</em></h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card" data-reveal><div class="step-num">01</div><div class="step-icon">🔍</div><div class="step-title">Browse</div><div class="step-desc">Search verified suppliers by category or product.</div></div>
+      <div class="step-card" data-reveal data-delay=".1s"><div class="step-num">02</div><div class="step-icon">🛒</div><div class="step-title">Select</div><div class="step-desc">Add products and set your bulk order quantities.</div></div>
+      <div class="step-card" data-reveal data-delay=".2s"><div class="step-num">03</div><div class="step-icon">📋</div><div class="step-title">Submit</div><div class="step-desc">Send your enquiry — no payment needed upfront.</div></div>
+      <div class="step-card" data-reveal data-delay=".3s"><div class="step-num">04</div><div class="step-icon">🤝</div><div class="step-title">Connect</div><div class="step-desc">We link you directly with the supplier to close the deal.</div></div>
+    </div>
+  </section>
+
+  <!-- Testimonials — CENTERED HEADER -->
+  <section class="section testimonials">
+    <div class="sec-head-center" data-reveal style="padding-top:2rem">
+      <p class="sec-label">Reviews</p>
+      <h2 class="sec-title">Trusted by <em>Businesses</em></h2>
+    </div>
+    <div class="testimonials-grid">
+      <div class="tcard" data-reveal>
+        <div class="stars">★★★★★</div>
+        <p class="tcard-quote">Found reliable food suppliers in under a week. Bulk ordering has never been easier.</p>
+        <div class="tcard-author"><div class="tcard-avatar">A</div><div><div class="tcard-name">Kerolos A.</div><div class="tcard-role">Procurement</div></div></div>
+      </div>
+      <div class="tcard" data-reveal data-delay=".1s">
+        <div class="stars">★★★★★</div>
+        <p class="tcard-quote">Locked in a great deal with a textile supplier directly. No middlemen, great prices.</p>
+        <div class="tcard-author"><div class="tcard-avatar">S</div><div><div class="tcard-name">Sara A.</div><div class="tcard-role">Factory Owner</div></div></div>
+      </div>
+      <div class="tcard" data-reveal data-delay=".2s">
+      <div class="stars">★★★★☆</div>
+        <p class="tcard-quote">Clean platform, easy listing. Received numerous buyer inquiries quickly.</p>
+      <div class="tcard-author"><div class="tcard-avatar">K</div><div><div class="tcard-name">Sif H.</div><div class="tcard-role">Sales Director</div></div></div>
+      </div>
+  </section>
+
+  <!-- CTA — LEFT ALIGNED -->
+  <section class="ctabg">
+    <div class="cta-section">
+      <p class="sec-label">Join Us</p>
+      <h2>Source <em>Smarter</em></h2>
+      <p>Whether you supply or source — SupplyBridge connects you directly. Join thousands of businesses today.</p>
+      <div class="cta-btns">
+        <a href="suppliers.html" class="btn btn-primary"><i class="fas fa-search"></i> Browse</a>
+        <a href="contact.html#supplier" class="btn btn-outline"><i class="fas fa-plus"></i> Register</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B marketplace for verified suppliers and bulk buyers.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="suppliers.html">Suppliers</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="categories.html">Categories</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Industries</h4>
+        <ul>
+          <li><a href="categories.html?cat=food">Food</a></li>
+          <li><a href="categories.html?cat=electronics">Electronics</a></li>
+          <li><a href="categories.html?cat=construction">Construction</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom"><p>© 2026 SupplyBridge.</p></div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFeaturedSuppliers();
+      loadFeaturedProducts();
+    });
+
+    // ==== LOAD SUPPLIERS with LETTER INITIALS ====
+    async function loadFeaturedSuppliers() {
+      const cont = document.getElementById('feat-suppliers');
+      try {
+        const list = await sbFetch('suppliers');
+        const items = list.filter(s => s.featured).slice(0, 4);
+        if (!items.length) { 
+          cont.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;grid-column:1/-1">No featured suppliers yet.</p>'; 
+          return; 
+        }
+        
+        cont.innerHTML = items.map(s => {
+          const initial = (s.logo_letter || s.name[0]).toUpperCase();
+          return `
+          <div class="supplier-mini-card">
+            <div class="supplier-header">
+              <div class="supplier-logo">${initial}</div>
+              <div class="supplier-info">
+                <div class="supplier-name">${s.name}</div>
+                <div class="supplier-cat">${capitalize(s.category)}</div>
+              </div>
+            </div>
+            <p class="supplier-desc">${(s.description || '').substring(0,100)}${(s.description||'').length>100?'…':''}</p>
+            <div class="supplier-tags">${(s.tags || []).slice(0,3).map(t => `<span class="supplier-tag">${t}</span>`).join('')}</div>
+            <a href="suppliers.html?id=${s.id}" class="btn btn-outline btn-sm" style="margin-top:.5rem;width:100%;justify-content:center;font-size:.85rem">View Profile →</a>
+          </div>
+        `}).join('');
+      } catch(e) { 
+        cont.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;grid-column:1/-1">Unable to load suppliers.</p>'; 
+      }
+    }
+
+    // ==== LOAD PRODUCTS ====
+    async function loadFeaturedProducts() {
+      const cont = document.getElementById('feat-products');
+      try {
+        const list = await sbFetch('products');
+        const items = list.filter(p => p.featured).slice(0, 6);
+        if (!items.length) { 
+          cont.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;grid-column:1/-1">No featured products yet.</p>'; 
+          return; 
+        }
+        cont.innerHTML = items.map(p => `
+          <div class="product-card">
+            <div class="product-img">${p.emoji || '📦'}</div>
+            <div class="product-body">
+              <div class="product-name">${p.name}</div>
+              <div class="product-supplier">${p.supplier_name}</div>
+              <div class="product-price">${Number(p.price).toLocaleString()} EGP</div>
+            </div>
+            <div class="product-footer">
+              ${p.in_stock ? '<span class="badge badge-green" style="font-size:.72rem;background:rgba(34,197,94,.2);color:#22c55e;border:1px solid rgba(34,197,94,.3)">In Stock</span>' : '<span class="badge badge-red" style="font-size:.72rem;background:rgba(239,68,68,.2);color:#ef4444;border:1px solid rgba(239,68,68,.3)">Out</span>'}
+              <button class="add-cart-btn" onclick="addToCart({id:'${p.id}',name:'${escHtml(p.name)}',price:${p.price},unit:'${p.unit}',moq:${p.moq},emoji:'${p.emoji}'})"><i class="fas fa-plus"></i></button>
+            </div>
+          </div>
+        `).join('');
+      } catch(e) { 
+        cont.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:2rem;grid-column:1/-1">Unable to load products.</p>'; 
+      }
+    }
+
+    function capitalize(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'';}
+    function escHtml(s){return (s||'').replace(/'/g,"\\'");}
+  </script>
+</body>
+</html>

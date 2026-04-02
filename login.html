@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Sign In — SupplyBridge</title>
+  <link rel="stylesheet" href="css/global.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.0/css/all.min.css"/>
+  <style>
+    .login-page { 
+      min-height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      padding: 2rem;
+      background: radial-gradient(ellipse at top, rgba(124,58,237,0.08), transparent 60%);
+    }
+    .login-box {
+      background: var(--card-glass); 
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg); 
+      padding: 2.5rem;
+      width: 100%; 
+      max-width: 420px;
+      backdrop-filter: blur(20px); 
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .login-box::before {
+      content: ''; 
+      position: absolute; 
+      top: 0; left: 0; right: 0; 
+      height: 3px;
+      background: linear-gradient(90deg, var(--purple), var(--purple2), var(--purple3));
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      opacity: .8;
+    }
+    .login-logo { text-align: center; margin-bottom: 2rem; }
+    .login-logo .logo { font-size: 1.5rem; }
+    .login-title { 
+      font-family: var(--ff-head); 
+      font-size: 1.5rem; 
+      font-weight: 800; 
+      text-align: left; 
+      color: var(--text-primary);
+      margin-bottom: .5rem;
+    }
+    .login-subtitle { 
+      color: var(--text-muted); 
+      text-align: left; 
+      font-size: .9rem; 
+      margin-bottom: 2rem;
+    }
+    .social-login { display: flex; gap: .8rem; margin-bottom: 1.5rem; }
+    .social-btn {
+      flex: 1; 
+      padding: .7rem; 
+      border-radius: var(--radius-md);
+      border: 1px solid var(--edge2); 
+      background: var(--card-bg);
+      color: var(--text-primary); 
+      font-size: .85rem; 
+      font-weight: 500;
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: .5rem;
+      transition: all .2s; 
+      cursor: pointer;
+    }
+    .social-btn:hover { 
+      border-color: var(--purple); 
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+    .login-divider {
+      display: flex; 
+      align-items: center; 
+      gap: 1rem;
+      color: var(--text-muted); 
+      font-size: .8rem; 
+      margin-bottom: 1.5rem;
+    }
+    .login-divider::before, .login-divider::after {
+      content: ''; 
+      flex: 1; 
+      height: 1px; 
+      background: var(--edge);
+    }
+    .login-form { display: flex; flex-direction: column; gap: 1rem; }
+    .login-group { display: flex; flex-direction: column; gap: .4rem; }
+    .login-label { 
+      font-size: .82rem; 
+      color: var(--text-muted); 
+      font-weight: 500;
+    }
+    .login-input {
+      width: 100%; 
+      padding: .85rem 1.1rem;
+      background: var(--card-bg); 
+      border: 1px solid var(--edge2);
+      border-radius: var(--radius-md); 
+      color: var(--text-primary);
+      font-size: .95rem; 
+      outline: none; 
+      transition: all .2s;
+    }
+    .login-input:focus { 
+      border-color: var(--purple);
+      background: rgba(124,58,237,.08);
+      box-shadow: 0 0 0 4px rgba(124,58,237,.15);
+    }
+    .login-input::placeholder { color: var(--dim); }
+    .login-options {
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between;
+      margin-bottom: .5rem;
+    }
+    .login-remember {
+      display: flex; 
+      align-items: center; 
+      gap: .5rem;
+      color: var(--text-muted); 
+      font-size: .8rem;
+    }
+    .login-remember input { accent-color: var(--purple); }
+    .login-forgot {
+      color: var(--purple3); 
+      font-size: .8rem;
+      transition: color .2s;
+    }
+    .login-forgot:hover { color: var(--purple2); text-decoration: underline; }
+    .login-submit {
+      width: 100%; 
+      padding: .9rem;
+      background: linear-gradient(135deg, var(--purple), var(--purple2));
+      border: none; 
+      border-radius: var(--radius-md);
+      color: #fff; 
+      font-weight: 600; 
+      font-size: .95rem;
+      cursor: pointer; 
+      transition: all .3s;
+      box-shadow: 0 10px 30px rgba(124,58,237,.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+    .login-submit:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 15px 45px rgba(124,58,237,.55);
+    }
+    .login-submit:disabled {
+      opacity: .7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .login-footer { 
+      margin-top: 1.5rem; 
+      text-align: center; 
+      font-size: .85rem; 
+      color: var(--text-muted);
+    }
+    .login-footer a { 
+      color: var(--purple3); 
+      font-weight: 600;
+      transition: color .2s;
+    }
+    .login-footer a:hover { 
+      color: var(--purple2);
+      text-decoration: underline; 
+    }
+    .login-secure { 
+      text-align: center; 
+      margin-top: 1.5rem; 
+      font-size: .75rem; 
+      color: var(--dim); 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: .4rem;
+    }
+    .login-secure i { color: var(--green); }
+    .login-error {
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: var(--radius-md);
+      padding: .8rem 1rem;
+      color: #ef4444;
+      font-size: .85rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: .5rem;
+    }
+    .login-error.show { display: flex; }
+    @media (max-width: 600px) {
+      .login-box { padding: 2rem 1.5rem; margin: 1rem; }
+      .social-login { flex-direction: column; }
+      .login-options { flex-direction: column; gap: .8rem; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="cur"></div><div id="cur2"></div>
+  
+  <!-- Nav -->
+  <nav>
+    <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="suppliers.html">Suppliers</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="categories.html">Categories</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="cart-btn pill">
+        <i class="fas fa-shopping-cart"></i> Cart
+        <span class="cart-badge" style="display:none">0</span>
+      </a>
+      <a href="login.html" class="pill pill-g">Sign In</a>
+      <a href="contact.html#supplier" class="pill pill-f">Get Started</a>
+    </div>
+    <button class="ham"><span></span><span></span><span></span></button>
+  </nav>
+  <div class="mob">
+    <button class="mob-x">✕</button>
+    <a href="index.html">Home</a><a href="suppliers.html">Suppliers</a>
+    <a href="products.html">Products</a><a href="categories.html">Categories</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+    <a href="cart.html">🛒 Cart</a>
+  </div>
+
+  <!-- Login Page -->
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <a href="index.html" class="logo">
+          <div class="logo-icon">SB</div>
+          Supply<b>Bridge</b>
+        </a>
+      </div>
+      
+      <h1 class="login-title">Welcome Back</h1>
+      <p class="login-subtitle">Sign in to access your SupplyBridge account</p>
+      
+      <!-- Error Message -->
+      <div class="login-error" id="login-error">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="error-text">Invalid email or password</span>
+      </div>
+      
+      <!-- Social Login -->
+      <div class="social-login">
+        <button class="social-btn" type="button">
+          <i class="fab fa-google"></i> Google
+        </button>
+        <button class="social-btn" type="button">
+          <i class="fab fa-linkedin-in"></i> LinkedIn
+        </button>
+      </div>
+      
+      <div class="login-divider">or continue with email</div>
+      
+      <!-- Login Form -->
+      <form class="login-form" id="login-form">
+        <div class="login-group">
+          <label class="login-label" for="login-email">Email Address</label>
+          <input 
+            type="email" 
+            class="login-input" 
+            id="login-email" 
+            placeholder="you@company.com" 
+            required
+          />
+        </div>
+        <div class="login-group">
+          <label class="login-label" for="login-password">Password</label>
+          <input 
+            type="password" 
+            class="login-input" 
+            id="login-password" 
+            placeholder="••••••••" 
+            required
+          />
+        </div>
+        <div class="login-options">
+          <label class="login-remember">
+            <input type="checkbox" id="login-remember"/>
+            Remember me
+          </label>
+          <a href="#" class="login-forgot">Forgot password?</a>
+        </div>
+        <button type="submit" class="login-submit" id="login-submit">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </form>
+      
+      <div class="login-footer">
+        <p>Don't have an account? <a href="contact.html#supplier">Register as Supplier →</a></p>
+      </div>
+      
+      <div class="login-secure">
+        <i class="fas fa-lock"></i> Secured with 256-bit SSL encryption
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ft-grid">
+      <div class="ft-brand">
+        <a href="index.html" class="logo"><div class="logo-icon">SB</div>Supply<b>Bridge</b></a>
+        <p>Egypt's B2B multi-industry supply marketplace. Connecting verified suppliers with businesses across all sectors.</p>
+      </div>
+      <div class="ft-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="suppliers.html">Suppliers</a></li>
+          <li><a href="products.html">Products</a></li>
+          <li><a href="categories.html">Categories</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Industries</h4>
+        <ul>
+          <li><a href="categories.html?cat=food">Food</a></li>
+          <li><a href="categories.html?cat=electronics">Electronics</a></li>
+          <li><a href="categories.html?cat=construction">Construction</a></li>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom"><p>© 2026 SupplyBridge. All rights reserved.</p></div>
+  </footer>
+
+  <div id="toast"><span id="toast-icon"></span><span id="toast-msg"></span></div>
+  <script src="js/data.js"></script>
+  <script src="js/global.js"></script>
+  <script>
+    // ==== LOGIN FORM HANDLER ====
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginForm = document.getElementById('login-form');
+      const loginError = document.getElementById('login-error');
+      const errorText = document.getElementById('error-text');
+      const loginSubmit = document.getElementById('login-submit');
+      
+      // Check if already logged in
+      const user = JSON.parse(localStorage.getItem('sb_user') || 'null');
+      if (user?.loggedIn) {
+        window.location.href = 'index.html';
+      }
+      
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const remember = document.getElementById('login-remember').checked;
+        
+        // Hide error
+        loginError.classList.remove('show');
+        
+        // Loading state
+        loginSubmit.disabled = true;
+        loginSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+        
+        // Simulate API call
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Simple validation (in production, this would be server-side)
+        if (email && password.length >= 6) {
+          // Success
+          const userData = { email, loggedIn: true, loginTime: Date.now() };
+          if (remember) {
+            localStorage.setItem('sb_user', JSON.stringify(userData));
+          } else {
+            sessionStorage.setItem('sb_user', JSON.stringify(userData));
+          }
+          
+          showToast('Welcome back!', '✓');
+          
+          // Redirect after short delay
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+        } else {
+          // Error
+          errorText.textContent = password.length < 6 ? 'Password must be at least 6 characters' : 'Invalid email or password';
+          loginError.classList.add('show');
+          loginSubmit.disabled = false;
+          loginSubmit.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
